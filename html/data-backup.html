@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Backup | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261216-layout-repair" />
+</head>
+<body class="erp-page">
+    <main class="erp-content">
+        <section class="erp-card">
+            <div class="erp-card-header">
+                <div>
+                    <h1>Data Backup &amp; Restore</h1>
+                    <p>Download a private copy of this browser's Business OS data, or restore a backup on another app URL.</p>
+                </a>
+            </a>
+            <div class="erp-card-body">
+                <p><strong>Important:</strong> This page only reads or writes this browser's local storage. It does not upload your backup file anywhere. Keep the downloaded file private.</p>
+                <p id="backupSummary" role="status" aria-live="polite">Checking browser data...</p>
+                <div>
+                    <button id="exportBackupBtn" class="btn-primary" type="button">Download backup</button>
+                    <label class="btn-secondary" for="backupFile">Choose backup file</label>
+                    <input id="backupFile" type="file" accept=".json,application/json" hidden />
+                    <button id="importBackupBtn" class="btn-secondary" type="button" disabled>Restore backup</button>
+                </a>
+                <p id="backupMessage" class="status-message" role="status" aria-live="polite" hidden></p>
+                <a href="index.html">Back to login</a>
+            </a>
+        </section>
+    </main>
+    <script src="../js/data-backup.js?v=github-pages-local-only"></script>
+</body>
+</html>

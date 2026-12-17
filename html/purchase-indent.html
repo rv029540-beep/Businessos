@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purchase Indent | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261216-layout-repair" />
+</head>
+<body class="erp-page">
+    <aside class="erp-sidebar" id="erpSidebar">
+        <a class="erp-brand" href="dashboard.html">
+            <span class="erp-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse & Purchase</small></span>
+        </a>
+        <nav class="erp-nav">
+            <a class="erp-nav-link" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            
+            <div class="erp-nav-heading">Purchase Process</div>
+            <a class="erp-nav-link active" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="erp-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for quotation</span></a>
+            <a class="erp-nav-link" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="erp-nav-link" href="purchase-order-creation.html"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="erp-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material Receipt Note</span></a>
+            
+            <div class="erp-nav-heading">Material Management</div>
+            <a class="erp-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="erp-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            
+            <div class="erp-nav-heading">Inventory & Stock</div>
+            <a class="erp-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item Master</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            
+            <div class="erp-nav-heading">Reports</div>
+            <a class="erp-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Purchase Reports</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+    </aside>
+
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <div class="erp-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchBox" type="search" placeholder="Global Search..." />
+            </div>
+        </header>
+
+        <main class="erp-content">
+            <div class="workflow-page-heading">
+                <div class="workflow-heading-copy">
+                    <h1>Purchase Indent</h1>
+                    <p>Create and manage material procurement requests.</p>
+                    <div class="workflow-heading-actions">
+                    </div>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <section id="piListView" class="erp-card">
+                <div class="erp-card-header">
+                    <div>
+                        <h2>Indent Register (<span id="piCount">0</span>)</h2>
+                        <div class="erp-tabs">
+                        </div>
+                    </div>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Indent No</th>
+                                    <th>Requested By</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="piListBody">
+                                <!-- Data injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form View -->
+            <section id="piFormView" class="erp-card" hidden>
+                <div class="erp-card-header">
+                    <h2 id="piFormTitle">Create Purchase Indent</h2>
+                    <div>
+                        <button id="piCancelBtn" class="btn-secondary" type="button">Cancel</button>
+                        <button id="piSaveBtn" class="btn-primary" type="button">Save Indent</button>
+                    </div>
+                </div>
+                <div class="erp-card-body">
+                    <!-- Section 1: Document Details -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fa-solid fa-file-invoice"></i> Document Details
+                        </div>
+                        <div class="form-section-body">
+                            <div class="erp-form-grid">
+                                <div class="erp-field">
+                                    <label for="piVoucherNo">Document No.</label>
+                                    <input id="piVoucherNo" readonly />
+                                </div>
+                                <div class="erp-field">
+                                    <label for="piDate">Date</label>
+                                    <input id="piDate" type="date" />
+                                </div>
+                                <div class="erp-field">
+                                    <label for="piLocation">Warehouse / Location</label>
+                                    <select id="piLocation">
+                                        <option value="Office">Office</option>
+                                        <option value="Warehouse">Warehouse</option>
+                                        <option value="Plant">Plant</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Request Details -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fa-solid fa-user-tag"></i> Request Details
+                        </div>
+                        <div class="form-section-body">
+                            <div class="erp-form-grid">
+                                <div class="erp-field">
+                                    <label for="piRequestedBy">Requested By</label>
+                                    <select id="piRequestedBy"></select>
+                                </div>
+                                <div class="erp-field">
+                                    <label for="piNarration">Purpose / Narration</label>
+                                    <textarea id="piNarration" rows="2" placeholder="Enter detailed purpose of the request..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Item Details -->
+                    <div class="form-section">
+                        <div class="form-section-header">
+                            <i class="fa-solid fa-boxes-stacked"></i> Item Details
+                        </div>
+                        <div class="form-section-body">
+                            <div class="erp-table-container">
+                                <table class="erp-table" id="piItemTable">
+                                    <thead>
+                                        <tr class="item-table-header">
+                                            <th>#</th>
+                                            <th>Item Description</th>
+                                            <th>Unit</th>
+                                            <th>Required Qty</th>
+                                            <th>Current Stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="piLinesBody">
+                                        <!-- Dynamic Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div>
+                                <button id="piAddRowBtn" class="btn-secondary btn-sm">
+                                    <i class="fa-solid fa-plus"></i> Add Item
+                                </button>
+                                <p id="piMessage"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/ims-store.js"></script>
+    <script src="../js/searchText.js"></script>
+    <script src="../js/header-user.js?v=session-authenticated-state"></script>
+    <script src="../js/purchase-indent.js?v=20261107-open-new-indent"></script>
+    <script src="../js/workflow-overview.js?v=20261101-overview-cards"></script>
+    <script src="../js/voucher-toolbar.js?v=20261102-filter-fields"></script>
+</body>
+</html>

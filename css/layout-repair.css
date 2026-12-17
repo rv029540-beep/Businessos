@@ -1,0 +1,645 @@
+/* Business OS – controlled layout repair layer
+   Loaded after page styles. Keeps the existing visual design and repairs
+   shared sizing, alignment, wrapping and overflow without changing behavior. */
+
+:root {
+  --layout-content-max: 100%;
+  --layout-gap: 20px;
+}
+
+html {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+body.erp-page {
+  min-width: 320px;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Shared application shell */
+.erp-page .erp-sidebar,
+.dashboard-page .dashboard-sidebar {
+  width: 260px;
+  min-width: 180px;
+  max-width: 400px;
+  /* Custom resize handle is used instead of native resize */
+}
+
+.erp-page .erp-main,
+.dashboard-page .dashboard-main {
+  width: calc(100% - 260px);
+  margin-left: 260px;
+}
+
+.erp-page .erp-topbar {
+  width: 100%;
+  min-width: 0;
+  min-height: 62px;
+  flex-wrap: nowrap;
+}
+
+.erp-page .erp-search {
+  min-width: 0;
+}
+
+.erp-page .erp-topbar-actions {
+  flex: 0 0 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.erp-page .erp-content {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  min-width: 0;
+  padding: 24px 28px;
+  margin: 0;
+}
+
+/* Page headings: text and overview card share available width cleanly. */
+.erp-page .workflow-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 20px;
+}
+
+.erp-page .workflow-heading-copy,
+.erp-page .po-heading-copy {
+  flex: 1 1 360px;
+  min-width: 240px;
+  max-width: 760px;
+}
+
+.erp-page .workflow-heading-copy h1,
+.erp-page .po-heading-copy h1 {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.erp-page .workflow-heading-copy p,
+.erp-page .po-heading-copy p {
+  max-width: 620px;
+  line-height: 1.55;
+}
+
+.erp-page .workflow-overview-panel {
+  flex: 0 1 340px;
+  width: min(100%, 340px);
+  min-width: 240px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.erp-page .po-overview-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Cards and toolbars */
+.erp-page .erp-card {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 20px;
+  transform: none;
+}
+
+.erp-page .erp-card:hover {
+  transform: none;
+}
+
+.erp-page .erp-card-header {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.erp-page .erp-card-header > * {
+  min-width: 0;
+}
+
+.erp-page .erp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.erp-page .erp-table-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.erp-page .erp-table {
+  width: 100%;
+  border-collapse: collapse;
+  max-width: 100%;
+}
+
+.erp-page .erp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.erp-page .erp-field,
+.erp-page .form-section,
+.erp-page .form-section-body {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.erp-page input,
+.erp-page select,
+.erp-page textarea {
+  max-width: 100%;
+}
+
+/* Dashboard pages use a separate shell; keep its own grid but prevent overflow. */
+.dashboard-page {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+.dashboard-page .dashboard-main {
+  min-width: 0;
+  width: calc(100% - 260px);
+  margin-left: 260px;
+}
+
+.dashboard-page .dashboard-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-page .dashboard-kpis,
+.dashboard-page .dashboard-insights,
+.dashboard-page .dashboard-lists,
+.dashboard-page .dashboard-recent {
+  min-width: 0;
+}
+
+.dashboard-page .dashboard-panel,
+.dashboard-page .dashboard-kpi {
+  min-width: 0;
+}
+
+.dashboard-page .dashboard-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.dashboard-page .dashboard-table {
+  min-width: 620px;
+}
+
+@media (max-width: 1100px) {
+  .erp-page .erp-content {
+    padding: 20px;
+  }
+
+  .erp-page .workflow-page-heading {
+    gap: 16px;
+  }
+
+  .erp-page .workflow-overview-panel {
+    flex-basis: 300px;
+  }
+}
+
+@media (max-width: 920px) {
+  .erp-page .erp-sidebar {
+    transform: translateX(0);
+    width: 220px;
+  }
+
+  .erp-page .erp-main {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .erp-page .erp-topbar {
+    padding: 10px 16px;
+  }
+
+  .erp-page .erp-content {
+    padding: 18px 16px;
+  }
+
+  .erp-page .workflow-page-heading {
+    flex-wrap: wrap;
+  }
+
+  .erp-page .workflow-heading-copy,
+  .erp-page .po-heading-copy {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .erp-page .workflow-overview-panel {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .dashboard-page .dashboard-main {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .erp-page .erp-topbar {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .erp-page .erp-topbar-actions {
+    gap: 4px;
+  }
+
+  .erp-page .erp-date {
+    padding: 6px;
+    font-size: 0.78rem;
+  }
+
+  .erp-page .erp-content {
+    padding: 14px 12px;
+  }
+
+  .erp-page .workflow-page-heading {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .erp-page .workflow-heading-copy,
+  .erp-page .po-heading-copy {
+    min-width: 0;
+  }
+
+  .erp-page .workflow-heading-copy h1,
+  .erp-page .po-heading-copy h1 {
+    font-size: 1.5rem;
+  }
+
+  .erp-page .erp-card {
+    padding: 12px;
+  }
+
+  .erp-page .erp-card-header {
+    align-items: flex-start;
+  }
+
+  .erp-page .erp-card-header .erp-search {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  .erp-page .po-overview-stats {
+    gap: 10px;
+  }
+
+  .dashboard-page .dashboard-content {
+    padding: 14px 12px;
+  }
+}
+
+/* Warehouse Stock dashboard */
+.erp-page.warehouse-stock-page .warehouse-page-heading {
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-page-heading h1 {
+  font-size: 1.75rem;
+  margin: 0 0 4px;
+}
+
+.erp-page.warehouse-stock-page .workflow-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi > i {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: var(--bg-dark);
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi div {
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi-alert > i {
+  color: #b91c1c;
+  background: #fff1f2;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card {
+  border-radius: 14px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-card-header {
+  align-items: center;
+  padding: 16px 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 560px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar .erp-search {
+  flex: 1 1 280px;
+  max-width: 360px;
+  min-height: 38px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar select,
+.erp-page.warehouse-stock-page .warehouse-toolbar button {
+  min-height: 38px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar select {
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-card-body {
+  padding: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-table {
+  min-width: 760px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-table th {
+  padding: 12px 14px;
+  background: var(--bg-light);
+  white-space: nowrap;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-table td {
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+.erp-page.warehouse-stock-page .item-name,
+.erp-page.warehouse-stock-page .item-code {
+  display: block;
+}
+
+.erp-page.warehouse-stock-page .item-name {
+  font-weight: 600;
+}
+
+.erp-page.warehouse-stock-page .item-code {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.erp-page.warehouse-stock-page .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.erp-page.warehouse-stock-page .badge.in {
+  color: #047857;
+  background: #dcfce7;
+}
+
+.erp-page.warehouse-stock-page .badge.low {
+  color: #b45309;
+  background: #fffbeb;
+}
+
+.erp-page.warehouse-stock-page .badge.out {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.erp-page.warehouse-stock-page .icon-btn {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.erp-page.warehouse-stock-page .warehouse-result-count {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights .erp-card {
+  border-radius: 14px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights .erp-card-header {
+  padding: 14px 18px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights .erp-card-header h2 {
+  font-size: 1rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insight-count,
+.erp-page.warehouse-stock-page #stockOverviewPeriod {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-card-body,
+.erp-page.warehouse-stock-page .warehouse-overview .erp-card-body {
+  padding: 0 18px 18px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-table {
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-table th,
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-table td {
+  padding: 10px 12px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-chart {
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-bar {
+  height: 100%;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-bar span {
+  width: min(44px, 70%);
+  min-height: 8px;
+  border-radius: 6px 6px 2px 2px;
+  background: #60a5fa;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-bar small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.erp-page.warehouse-stock-page #stockDialog {
+  width: min(760px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+.erp-page.warehouse-stock-page #stockDialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.erp-page.warehouse-stock-page #stockDialog .erp-card-header,
+.erp-page.warehouse-stock-page #stockDialog .erp-card-body {
+  padding: 18px 20px;
+}
+
+.erp-page.warehouse-stock-page #stockDialog .erp-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+@media (max-width: 1100px) {
+  .erp-page.warehouse-stock-page .warehouse-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  .erp-page.warehouse-stock-page .warehouse-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-toolbar {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .erp-page.warehouse-stock-page .warehouse-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-toolbar .erp-search,
+  .erp-page.warehouse-stock-page .warehouse-toolbar select,
+  .erp-page.warehouse-stock-page .warehouse-toolbar button {
+    width: 100%;
+    max-width: none;
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-inventory-card .erp-card-header {
+    align-items: stretch;
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-result-count {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}

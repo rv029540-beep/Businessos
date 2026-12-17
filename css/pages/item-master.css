@@ -1,0 +1,464 @@
+/* Item Master page styles
+   HTML: html/item-master.html
+   Purpose: page-specific layout for Item Master and its master tabs.
+*/
+
+.erp-page.item-master-page .master-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 2px;
+}
+
+.erp-page.item-master-page .erp-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  align-items: start;
+  padding: 0 28px;
+  padding-top: 0 !important;
+  /* Ensure grid doesn't reserve space for hidden items */
+  grid-auto-flow: dense;
+  /* Explicit grid rows to prevent hidden items from reserving space */
+  grid-template-rows: auto auto auto 1fr;
+}
+
+/* Ensure hidden status message doesn't reserve grid space */
+.erp-page.item-master-page #statusMessage[hidden],
+.erp-page.item-master-page #statusMessage.hidden {
+  display: none !important;
+  margin: 0 !important;
+}
+
+.erp-page.item-master-page .master-page-heading,
+.erp-page.item-master-page #statusMessage {
+  grid-column: 1 / -1;
+}
+
+.erp-page.item-master-page .master-page-heading {
+  grid-row: 1;
+  margin: 0;
+}
+
+.erp-page.item-master-page #statusMessage {
+  grid-row: 2;
+  margin: 0;
+}
+
+.erp-page.item-master-page .erp-tabs {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0;
+}
+
+/* Excel tab button styling */
+.erp-page.item-master-page .erp-tab-btn-excel {
+  background: #10b981;
+  color: #fff;
+  border-color: #10b981;
+}
+
+.erp-page.item-master-page .erp-tab-btn-excel:hover {
+  background: #059669;
+  border-color: #059669;
+}
+
+/* Excel buttons container - display horizontally */
+.erp-page.item-master-page #excelMasterPanel .erp-field:nth-child(3) {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.erp-page.item-master-page #excelMasterPanel .erp-field:nth-child(3) button {
+  flex: 1;
+  min-width: 120px;
+}
+
+/* Warehouse form buttons - horizontal layout */
+.erp-page.item-master-page #warehouseForm > div:last-child,
+.erp-page.item-master-page #accountForm > div:last-child,
+.erp-page.item-master-page #employeeForm > div:last-child {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.erp-page.item-master-page #warehouseForm > div:last-child button,
+.erp-page.item-master-page #accountForm > div:last-child button,
+.erp-page.item-master-page #employeeForm > div:last-child button {
+  flex: 1;
+  min-width: 120px;
+}
+
+.erp-page.item-master-page #itemLayout,
+.erp-page.item-master-page #accountMasterPanel,
+.erp-page.item-master-page #departmentMasterPanel,
+.erp-page.item-master-page #warehouseMasterPanel,
+.erp-page.item-master-page #employeeMasterPanel {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  /* Hidden panels should not occupy grid space */
+  min-height: 0;
+}
+
+.erp-page.item-master-page .master-page-heading > div {
+  min-width: 0;
+}
+
+.erp-page.item-master-page .master-page-heading h1 {
+  margin: 2px 0 4px;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.erp-page.item-master-page .master-page-heading p {
+  color: var(--muted);
+}
+
+.erp-page.item-master-page .master-page-heading .btn-primary {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin-top: 18px;
+}
+
+.erp-page.item-master-page .erp-tabs {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 8px;
+  margin: 0;
+}
+
+.erp-page.item-master-page .erp-tab-btn {
+  min-height: 44px;
+  justify-content: center;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.erp-page.item-master-page .erp-tab-btn.active,
+.erp-page.item-master-page .erp-tab-btn:hover {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--card);
+}
+
+.erp-page.item-master-page #itemLayout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.erp-page.item-master-page #itemLayout > div {
+  min-width: 0;
+}
+
+.erp-page.item-master-page .category-panel {
+  position: sticky;
+  top: 72px;
+  align-self: start;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.erp-page.item-master-page .category-panel > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.erp-page.item-master-page .category-panel h3 {
+  margin: 0;
+}
+
+.erp-page.item-master-page .category-panel #categoryList {
+  gap: 6px;
+}
+
+.erp-page.item-master-page .category-panel #categoryList button {
+  width: 100%;
+  min-height: 36px;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.erp-page.item-master-page #itemsView {
+  border-radius: 12px;
+}
+
+.erp-page.item-master-page .item-toolbar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.erp-page.item-master-page .item-toolbar-footer .btn-secondary {
+  flex: 0 0 auto;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.erp-page.item-master-page .item-toolbar-footer .erp-search {
+  flex: 1 1 220px;
+  max-width: 320px;
+  min-height: 38px;
+}
+
+.erp-page.item-master-page #itemsView .erp-card-body {
+  padding: 0;
+}
+
+.erp-page.item-master-page #itemsView .erp-table {
+  min-width: 860px;
+}
+
+.erp-page.item-master-page #itemsView .erp-table th {
+  padding: 12px 14px;
+  background: var(--bg-light);
+  white-space: nowrap;
+}
+
+.erp-page.item-master-page #itemsView .erp-table td {
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+.erp-page.item-master-page #itemsView .erp-table td:last-child,
+.erp-page.item-master-page #itemsView .erp-table th:last-child {
+  text-align: center;
+}
+
+.erp-page.item-master-page #itemsView .row-action {
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.erp-page.item-master-page #itemsView .row-action:hover {
+  border-color: var(--text);
+  background: var(--bg-light);
+}
+
+.erp-page.item-master-page #itemsSummary {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.erp-page.item-master-page #emptyState {
+  padding: 32px 20px;
+  text-align: center;
+}
+
+@media (max-width: 1100px) {
+  .erp-page.item-master-page #itemLayout {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 920px) {
+  .erp-page.item-master-page .erp-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.item-master-page .master-page-heading,
+  .erp-page.item-master-page #statusMessage,
+  .erp-page.item-master-page .erp-tabs,
+  .erp-page.item-master-page #itemLayout,
+  .erp-page.item-master-page #accountMasterPanel,
+  .erp-page.item-master-page #departmentMasterPanel,
+  .erp-page.item-master-page #warehouseMasterPanel,
+  .erp-page.item-master-page #employeeMasterPanel {
+    grid-column: 1;
+  }
+
+  .erp-page.item-master-page .master-page-heading {
+    grid-row: 1;
+  }
+
+  .erp-page.item-master-page #statusMessage {
+    grid-row: 2;
+  }
+
+  .erp-page.item-master-page .erp-tabs {
+    grid-row: 3;
+  }
+
+  .erp-page.item-master-page #itemLayout,
+  .erp-page.item-master-page #accountMasterPanel,
+  .erp-page.item-master-page #departmentMasterPanel,
+  .erp-page.item-master-page #warehouseMasterPanel,
+  .erp-page.item-master-page #employeeMasterPanel {
+    grid-row: 4;
+  }
+
+  .erp-page.item-master-page #itemLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.item-master-page .category-panel {
+    position: static;
+  }
+
+  .erp-page.item-master-page .category-panel #categoryList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .erp-page.item-master-page .master-page-heading {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .erp-page.item-master-page .master-page-heading .btn-primary {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .erp-page.item-master-page .erp-tabs {
+    width: 100%;
+  }
+
+  .erp-page.item-master-page .item-toolbar-footer {
+    align-items: stretch;
+    padding: 12px 14px;
+  }
+
+  .erp-page.item-master-page .item-toolbar-footer .erp-search,
+  .erp-page.item-master-page .item-toolbar-footer .btn-secondary {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  .erp-page.item-master-page #itemsSummary {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .erp-page.item-master-page .category-panel #categoryList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Item Master add/edit panels use the complete content area. */
+.erp-page.item-master-page #itemLayout:has(#itemFormPanel:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.erp-page.item-master-page #itemLayout:has(#itemFormPanel:not([hidden])) > .category-panel {
+  display: none;
+}
+
+.erp-page.item-master-page #itemLayout:has(#itemFormPanel:not([hidden])) #itemFormPanel {
+  width: 100%;
+  max-width: none;
+}
+
+.erp-page.item-master-page #accountFormPanel,
+.erp-page.item-master-page #departmentMasterPanel .erp-form-grid,
+.erp-page.item-master-page #warehouseMasterPanel #warehouseForm,
+.erp-page.item-master-page #employeeMasterPanel #employeeForm {
+  width: 100%;
+  max-width: none;
+}
+
+.erp-page.item-master-page #accountFormPanel .erp-form-grid,
+.erp-page.item-master-page #warehouseMasterPanel #warehouseForm .erp-form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.erp-page.item-master-page #warehouseMasterPanel:has(#warehouseForm:not([hidden])) .erp-table-container,
+.erp-page.item-master-page #employeeMasterPanel:has(#employeeForm:not([hidden])) .erp-table-container {
+  display: none;
+}
+
+/* Ensure category panel is hidden when parent panel is hidden */
+.erp-page.item-master-page #itemLayout[hidden] .category-panel,
+.erp-page.item-master-page #itemLayout.hidden .category-panel {
+  display: none !important;
+  position: static !important;
+  top: auto !important;
+  visibility: hidden !important;
+}
+
+/* Additional safety: hide category panel when any master panel is hidden */
+.erp-page.item-master-page #accountMasterPanel[hidden] ~ #itemLayout .category-panel,
+.erp-page.item-master-page #accountMasterPanel.hidden ~ #itemLayout .category-panel,
+.erp-page.item-master-page #departmentMasterPanel[hidden] ~ #itemLayout .category-panel,
+.erp-page.item-master-page #departmentMasterPanel.hidden ~ #itemLayout .category-panel,
+.erp-page.item-master-page #warehouseMasterPanel[hidden] ~ #itemLayout .category-panel,
+.erp-page.item-master-page #warehouseMasterPanel.hidden ~ #itemLayout .category-panel,
+.erp-page.item-master-page #employeeMasterPanel[hidden] ~ #itemLayout .category-panel,
+.erp-page.item-master-page #employeeMasterPanel.hidden ~ #itemLayout .category-panel {
+  display: none !important;
+  position: static !important;
+  top: auto !important;
+  visibility: hidden !important;
+}
+
+/* Ensure the category panel doesn't escape when parent is hidden */
+.erp-page.item-master-page #itemLayout[hidden] > .category-panel,
+.erp-page.item-master-page #itemLayout.hidden > .category-panel {
+  display: none !important;
+  position: static !important;
+  top: auto !important;
+  visibility: hidden !important;
+}
+
+/* Ensure category panel is properly contained within itemLayout */
+.erp-page.item-master-page #itemLayout {
+  /* Create containing block for sticky positioning */
+  position: relative;
+  contain: layout paint;
+  isolation: isolate;
+}
+
+/* Extra safety: force hide all master panels when they have hidden attribute/class */
+.erp-page.item-master-page #itemLayout[hidden],
+.erp-page.item-master-page #itemLayout.hidden,
+.erp-page.item-master-page #accountMasterPanel[hidden],
+.erp-page.item-master-page #accountMasterPanel.hidden,
+.erp-page.item-master-page #departmentMasterPanel[hidden],
+.erp-page.item-master-page #departmentMasterPanel.hidden,
+.erp-page.item-master-page #warehouseMasterPanel[hidden],
+.erp-page.item-master-page #warehouseMasterPanel.hidden,
+.erp-page.item-master-page #employeeMasterPanel[hidden],
+.erp-page.item-master-page #employeeMasterPanel.hidden {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}

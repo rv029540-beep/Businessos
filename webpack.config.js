@@ -1,0 +1,45 @@
+const path = require('path');
+
+module.exports = {
+  entry: './js/app.js',
+  mode: 'development',
+  devtool: 'source-map',
+  output: {
+    filename: 'bundle.js',
+    path: path.resolve(__dirname, 'dist'),
+    clean: true,
+  },
+  devServer: {
+    static: [
+      { directory: path.join(__dirname, 'html'), publicPath: '/' },
+      { directory: path.join(__dirname, 'css'), publicPath: '/css' },
+      { directory: path.join(__dirname, 'js'), publicPath: '/js' },
+    ],
+    port: 8080,
+    open: true,
+    hot: true,
+    historyApiFallback: {
+      rewrites: [
+        { from: /^\/$/, to: '/dashboard.html' },
+        { from: /^\/index$/, to: '/dashboard.html' },
+      ],
+    },
+  },
+  module: {
+    rules: [
+      {
+        test: /\.js$/,
+        exclude: /node_modules/,
+        use: {
+          loader: 'babel-loader',
+          options: {
+            presets: ['@babel/preset-env']
+          }
+        }
+      }
+    ]
+  },
+  resolve: {
+    extensions: ['.js']
+  }
+};

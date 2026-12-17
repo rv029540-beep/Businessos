@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/dashboard.css?v=20261216-dashboard-topbar" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261216-layout-repair" />
+</head>
+<body class="dashboard-page">
+    <aside class="dashboard-sidebar" id="dashboardSidebar">
+        <a class="dashboard-brand" href="dashboard.html" aria-label="Business OS dashboard">
+            <span class="dashboard-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse &amp; Purchase</small></span>
+        </a>
+        <nav class="dashboard-nav" aria-label="Main navigation">
+            <a class="dashboard-nav-link active" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            <div class="dashboard-nav-heading">Purchase process</div>
+            <a class="dashboard-nav-link" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="dashboard-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for Quotation</span></a>
+            <a class="dashboard-nav-link" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="dashboard-nav-link" href="purchase-order-creation.html?view=all"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="dashboard-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material Receipt Note</span></a>
+            <div class="dashboard-nav-heading">Material management</div>
+            <a class="dashboard-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="dashboard-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            <div class="dashboard-nav-heading">Inventory &amp; stock</div>
+            <a class="dashboard-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item &amp; Account Masters</span></a>
+            <a class="dashboard-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="dashboard-nav-link" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            <div class="dashboard-nav-heading">Reports</div>
+            <a class="dashboard-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Monthly Reports</span></a>
+            <a class="dashboard-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+        <div class="dashboard-sidebar-footer">
+            <span class="dashboard-status-dot"></span>
+            <span>Workspace ready</span>
+        </div>
+    </aside>
+    <button id="dashboardBackdrop" class="dashboard-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <button id="dashboardMenuBtn" class="dashboard-menu-btn" type="button" aria-label="Toggle navigation" aria-controls="dashboardSidebar" aria-expanded="true">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
+            <div class="search dashboard-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="searchBox" type="search" placeholder="Search pages, items, suppliers..." aria-label="Search pages, items, suppliers" />
+                <kbd>/</kbd>
+                <ul id="searchResults" class="search-dropdown"></ul>
+            </div>
+            <div class="dashboard-topbar-spacer"></div>
+            <div class="dashboard-topbar-end">
+                <div class="dashboard-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span id="dashboardToday"></span></div>
+                <div class="dashboard-user-info" id="dashboardUserInfo">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    <span id="dashboardUserName">User</span>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </div>
+            </div>
+            <div class="top-actions dashboard-session">
+                <a class="top-home dashboard-home-link" href="dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <section class="dashboard-page-heading">
+                <div>
+                    <p class="dashboard-eyebrow">OVERVIEW</p>
+                    <h1>Dashboard</h1>
+                    <p class="dashboard-subtitle">A clear view of your purchase and warehouse operations.</p>
+                </div>
+                <div class="dashboard-quick-actions" aria-label="Quick actions">
+                    <a class="btn-primary dashboard-quick-btn" href="purchase-indent.html?view=new"><i class="fa-solid fa-plus"></i><span>New Indent</span></a>
+                    <a class="btn-secondary dashboard-quick-btn" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Create RFQ</span></a>
+                    <a class="btn-secondary dashboard-quick-btn" href="purchase-order-creation.html?view=new"><i class="fa-solid fa-cart-shopping"></i><span>Create PO</span></a>
+                    <a class="btn-secondary dashboard-quick-btn" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+                </div>
+            </section>
+
+            <p id="dashboardError" class="dashboard-error" role="alert" hidden></p>
+
+            <section class="dashboard-kpis" aria-label="Operations summary">
+                <a class="dashboard-kpi kpi-blue" href="purchase-indent.html">
+                    <span class="kpi-icon"><i class="fa-solid fa-file-circle-plus"></i></span>
+                    <span class="kpi-label">Purchase Indents</span>
+                    <strong id="kpiIndents">0</strong>
+                    <span class="kpi-foot"><span id="kpiIndentsPending">pending</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-sky" href="request-for-quotation.html">
+                    <span class="kpi-icon"><i class="fa-solid fa-file-signature"></i></span>
+                    <span class="kpi-label">RFQs Sent</span>
+                    <strong id="kpiRfqs">0</strong>
+                    <span class="kpi-foot"><span id="kpiRfqsPending">0 pending</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-violet" href="quotation-receive.html">
+                    <span class="kpi-icon"><i class="fa-solid fa-file-circle-check"></i></span>
+                    <span class="kpi-label">Quotations</span>
+                    <strong id="kpiQuotations">0</strong>
+                    <span class="kpi-foot"><span>Received</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-orange" href="purchase-order-creation.html?view=all">
+                    <span class="kpi-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+                    <span class="kpi-label">Purchase Orders</span>
+                    <strong id="kpiOrders">0</strong>
+                    <span class="kpi-foot"><span id="kpiOrderValue">₹ 0.00 total value</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-amber" href="material-receipt-note.html?view=pending">
+                    <span class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                    <span class="kpi-label">Pending Authorization</span>
+                    <strong id="kpiAuthorization">0</strong>
+                    <span class="kpi-foot"><span>Purchase orders</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-green" href="material-receipt-note.html">
+                    <span class="kpi-icon"><i class="fa-solid fa-boxes-packing"></i></span>
+                    <span class="kpi-label">Material Receipts</span>
+                    <strong id="kpiReceipts">0</strong>
+                    <span class="kpi-foot"><span id="kpiReceiptQty">units received</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-red" href="material-issue-list.html">
+                    <span class="kpi-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
+                    <span class="kpi-label">Material Issues</span>
+                    <strong id="kpiIssues">0</strong>
+                    <span class="kpi-foot"><span id="kpiIssueQty">Authorized issues</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+            </section>
+
+            <section class="dashboard-panel process-panel" aria-labelledby="processTitle">
+                <div class="panel-heading">
+                    <div><h2 id="processTitle">Purchase process</h2><p>Follow each step from request to receipt.</p></div>
+                    <span class="panel-caption">LIVE WORKFLOW</span>
+                </div>
+                <div class="process-flow" id="processFlow">
+                    <a class="process-step step-blue" href="purchase-indent.html"><span class="process-icon"><i class="fa-solid fa-file-circle-plus"></i></span><span class="process-number">01</span><strong>Purchase Indent</strong><small id="flowIndentCount">0 records</small></a>
+                    <i class="process-arrow fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <a class="process-step step-sky" href="request-for-quotation.html"><span class="process-icon"><i class="fa-solid fa-file-signature"></i></span><span class="process-number">02</span><strong>RFQ</strong><small id="flowRfqCount">0 records</small></a>
+                    <i class="process-arrow fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <a class="process-step step-violet" href="quotation-receive.html"><span class="process-icon"><i class="fa-solid fa-file-circle-check"></i></span><span class="process-number">03</span><strong>Quotation</strong><small id="flowQuotationCount">0 received</small></a>
+                    <i class="process-arrow fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <a class="process-step step-orange" href="purchase-order-creation.html?view=all"><span class="process-icon"><i class="fa-solid fa-cart-shopping"></i></span><span class="process-number">04</span><strong>Purchase Order</strong><small id="flowOrderCount">0 orders</small></a>
+                    <i class="process-arrow fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <a class="process-step step-green" href="material-receipt-note.html?view=pending"><span class="process-icon"><i class="fa-solid fa-shield-halved"></i></span><span class="process-number">05</span><strong>Authorization</strong><small id="flowAuthorizationCount">0 pending</small></a>
+                    <i class="process-arrow fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    <a class="process-step step-amber" href="material-receipt-note.html"><span class="process-icon"><i class="fa-solid fa-boxes-packing"></i></span><span class="process-number">06</span><strong>Receipt</strong><small id="flowReceiptCount">0 receipts</small></a>
+                </div>
+            </section>
+
+            <section class="dashboard-insights">
+                <article class="dashboard-panel warehouse-panel">
+                    <div class="panel-heading">
+                        <div><h2>Warehouse overview</h2><p>Recorded receipts by warehouse</p></div>
+                        <a class="panel-link" href="stock-ledger.html">Stock ledger <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div id="warehouseOverview" class="warehouse-list"></div>
+                </article>
+                <article class="dashboard-panel category-panel">
+                    <div class="panel-heading">
+                        <div><h2>Inventory by category</h2><p>Current item stock</p></div>
+                        <a class="panel-link" href="item-master.html">Items <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="category-content">
+                        <div id="categoryDonut" class="category-donut" role="img" aria-label="Inventory quantity by category"><span><strong id="categoryTotal">0</strong><small>units</small></span></div>
+                        <div id="categoryLegend" class="category-legend"></div>
+                    </div>
+                </article>
+                <article class="dashboard-panel movement-panel">
+                    <div class="panel-heading">
+                        <div><h2>Stock movement</h2><p>Last 7 days · actual receipts and authorized issues</p></div>
+                        <span class="movement-legend"><span><i class="legend-in"></i>Inward</span><span><i class="legend-out"></i>Outward</span></span>
+                    </div>
+                    <div id="movementChart" class="movement-chart" aria-label="Stock movement over the last seven days"></div>
+                </article>
+            </section>
+
+            <section class="dashboard-lists">
+                <article class="dashboard-panel pending-panel">
+                    <div class="panel-heading">
+                        <div><h2>Recent documents</h2><p>Latest activity across purchase and material workflows</p></div>
+                        <a class="panel-link" href="registers.html">View reports <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-table">
+                            <thead><tr><th>Document No.</th><th>Type</th><th>Party / Requester</th><th>Date</th><th>Amount / Qty</th><th>Status</th><th></th></tr></thead>
+                            <tbody id="recentDocumentsBody"></tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="dashboard-panel low-stock-panel">
+                    <div class="panel-heading">
+                        <div><h2>Low stock alerts</h2><p>Items at or below reorder level</p></div>
+                        <a class="panel-link" href="stock-ledger.html">View ledger <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-table">
+                            <thead><tr><th>Item code</th><th>Item name</th><th>Current</th><th>Reorder</th></tr></thead>
+                            <tbody id="lowStockBody"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <section class="dashboard-recent">
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div><h2>Recent material receipts</h2><p>Latest recorded deliveries</p></div>
+                        <a class="panel-link" href="material-receipt-note.html">View all <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-table">
+                            <thead><tr><th>MRN No.</th><th>Supplier</th><th>PO No.</th><th>Date</th><th>Received Qty</th></tr></thead>
+                            <tbody id="recentReceiptsBody"></tbody>
+                        </table>
+                    </div>
+                </article>
+                <article class="dashboard-panel">
+                    <div class="panel-heading">
+                        <div><h2>Recent material issues</h2><p>Authorized issue vouchers</p></div>
+                        <a class="panel-link" href="material-issue-list.html">View all <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-table">
+                            <thead><tr><th>Voucher No.</th><th>Department</th><th>Date</th><th>Qty</th><th>Status</th></tr></thead>
+                            <tbody id="recentIssuesBody"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+            <footer class="dashboard-footer">Business OS <span>·</span> Warehouse &amp; Purchase</footer>
+        </main>
+    </div>
+    <script src="../js/data-store.js?v=session-authenticated-state"></script>
+    <script src="../js/ims-store.js"></script>
+    <script src="../js/searchText.js"></script>
+    <script src="../js/header-user.js?v=session-authenticated-state"></script>
+    <script src="../js/dashboard.js?v=20261107-preserve-indent-through-login"></script>
+</body>
+</html>
+                    { id: 'crm', label: 'CRM', icon: 'fa-handshake', href: 'crm.html' },
+                    { type: 'divider', label: 'Manufacturing' },
+                    { id: 'bom', label: 'BOM', icon: 'fa-layer-group', href: 'bom.html' },
+                    { id: 'production', label: 'Production', icon: 'fa-industry', href: 'production.html' },
+                    { id: 'quality', label: 'Quality Control', icon: 'fa-clipboard-check', href: 'quality-control.html' },
+                    { id: 'job-work', label: 'Job Work', icon: 'fa-tools', href: 'job-work.html' },
+                    { type: 'divider', label: 'Operations' },
+                    { id: 'projects', label: 'Projects', icon: 'fa-project-diagram', href: 'projects.html' },
+                    { id: 'service', label: 'Service Management', icon: 'fa-wrench', href: 'service-management.html' },
+                    { id: 'amc', label: 'AMC', icon: 'fa-calendar-check', href: 'amc.html' },
+                    { type: 'divider', label: 'Administration' },
+                    { id: 'employees', label: 'Employee Directory', icon: 'fa-user-tie', href: 'employees.html' },
+                    { id: 'monitoring', label: 'Live Monitoring', icon: 'fa-satellite', href: 'monitoring.html' },
+                    { id: 'users', label: 'User Management', icon: 'fa-users-cog', href: 'users.html' },
+                    { id: 'roles', label: 'Roles & Permissions', icon: 'fa-shield-alt', href: 'roles.html' },
+                    { id: 'audit', label: 'Audit Logs', icon: 'fa-history', href: 'audit-logs.html' },
+                    { id: 'branches', label: 'Branch Management', icon: 'fa-building', href: 'branches.html' },
+                    { type: 'divider', label: 'Communication' },
+                    { id: 'whatsapp', label: 'WhatsApp Integration', icon: 'fa-whatsapp', href: 'whatsapp.html' },
+                    { id: 'notifications', label: 'Notifications', icon: 'fa-bell', href: 'notifications.html' },
+                    { type: 'divider', label: 'Intelligence' },
+                    { id: 'ai-assistant', label: 'AI Assistant', icon: 'fa-robot', href: 'ai-assistant.html' },
+                    { id: 'reports', label: 'Reports', icon: 'fa-chart-bar', href: 'reports.html' },
+                    { id: 'analytics', label: 'Business Analytics', icon: 'fa-chart-line', href: 'analytics.html' },
+                    { type: 'divider', label: 'Vendor Portal' },
+                    { id: 'vendor-dashboard', label: 'Vendor Dashboard', icon: 'fa-store', href: 'vendor-dashboard.html' },
+                    { id: 'vendor-pos', label: 'Purchase Orders', icon: 'fa-file-contract', href: 'vendor-pos.html' },
+                    { id: 'vendor-sales', label: 'Sales Records', icon: 'fa-chart-bar', href: 'vendor-sales.html' },
+                    { id: 'vendor-invoices', label: 'Invoices', icon: 'fa-file-invoice', href: 'vendor-invoices.html' },
+                    { id: 'vendor-payments', label: 'Payment Status', icon: 'fa-credit-card', href: 'vendor-payments.html' },
+                    { id: 'vendor-ledger', label: 'Vendor Ledger', icon: 'fa-book', href: 'vendor-ledger.html' },
+                    { id: 'vendor-employees', label: 'Employee Management', icon: 'fa-user-tie', href: 'vendor-employees.html' },
+                    { id: 'vendor-excel', label: 'Excel Import/Export', icon: 'fa-file-excel', href: 'vendor-excel.html' },
+                ],
+                collapsed: false,
+                searchable: true
+            },
+            user: {
+                name: 'Rajesh Kumar',
+                email: 'rajesh.kumar@company.com',
+                avatar: null,
+                role: 'Company Admin',
+                org: 'Acme Manufacturing Pvt Ltd',
+                branch: 'Mumbai Head Office',
+                warehouse: 'Main Warehouse'
+            },
+            orgOptions: {
+                organizations: [
+                    { id: '1', name: 'Acme Manufacturing Pvt Ltd', code: 'ACME' },
+                    { id: '2', name: 'Acme Steel Division', code: 'ACME-STL' }
+                ],
+                branches: [
+                    { id: '1', name: 'Mumbai Head Office', code: 'MUM-HO', organizationId: '1' },
+                    { id: '2', name: 'Pune Branch', code: 'PUN-BR', organizationId: '1' },
+                    { id: '3', name: 'Delhi Branch', code: 'DEL-BR', organizationId: '1' }
+                ],
+                warehouses: [
+                    { id: '1', name: 'Main Warehouse', code: 'WH-MAIN', branchId: '1' },
+                    { id: '2', name: 'Raw Material Store', code: 'WH-RAW', branchId: '1' },
+                    { id: '3', name: 'Finished Goods', code: 'WH-FG', branchId: '1' }
+                ]
+            }
+        });
+        
+        // Make mainLayout globally accessible for demo
+        window.mainLayout = mainLayout;
+        
+        // Load dashboard data after layout is ready
+        setTimeout(() => {
+            loadDashboardData();
+        }, 100);
+        
+        async function loadDashboardData() {
+            try {
+                // Simulate API calls - replace with actual API endpoints
+                const [kpis, processFlow, warehouses, categories, movements, recentDocs, lowStock, recentReceipts, recentIssues] = await Promise.all([
+                    fetchKPIs(),
+                    fetchProcessFlow(),
+                    fetchWarehouses(),
+                    fetchCategories(),
+                    fetchMovements(),
+                    fetchRecentDocuments(),
+                    fetchLowStock(),
+                    fetchRecentReceipts(),
+                    fetchRecentIssues()
+                ]);
+                
+                renderKPIs(kpis);
+                renderProcessFlow(processFlow);
+                renderWarehouses(warehouses);
+                renderCategories(categories);
+                renderMovements(movements);
+                renderRecentDocuments(recentDocs);
+                renderLowStock(lowStock);
+                renderRecentReceipts(recentReceipts);
+                renderRecentIssues(recentIssues);
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+                mainLayout.showToast('Failed to load dashboard data', 'error');
+            }
+        }
+        
+        // Mock API functions - replace with actual API calls
+        async function fetchKPIs() {
+            // Simulate API delay
+            await new Promise(r => setTimeout(r, 300));
+            return [
+                { label: 'Purchase Indents', value: '24', subtitle: '5 pending', trend: '+12%', trendType: 'positive', icon: 'fa-file-circle-plus', color: 'blue', href: 'purchase-indent.html' },
+                { label: 'RFQs Sent', value: '18', subtitle: '3 pending', trend: '+8%', trendType: 'positive', icon: 'fa-file-signature', color: 'sky', href: 'request-for-quotation.html' },
+                { label: 'Quotations', value: '42', subtitle: 'Received', trend: '+15%', trendType: 'positive', icon: 'fa-file-circle-check', color: 'violet', href: 'quotation-receive.html' },
+                { label: 'Purchase Orders', value: '36', subtitle: '₹ 2.4 Cr total', trend: '+5%', trendType: 'positive', icon: 'fa-cart-shopping', color: 'orange', href: 'purchase-order-creation.html?view=all' },
+                { label: 'Pending Authorization', value: '7', subtitle: 'Purchase orders', trend: '-2', trendType: 'negative', icon: 'fa-shield-halved', color: 'amber', href: 'material-receipt-note.html?view=pending' },
+                { label: 'Material Receipts', value: '156', subtitle: '1,234 units', trend: '+23%', trendType: 'positive', icon: 'fa-boxes-packing', color: 'green', href: 'material-receipt-note.html' },
+                { label: 'Material Issues', value: '89', subtitle: 'Authorized', trend: '+7%', trendType: 'positive', icon: 'fa-arrow-right-from-bracket', color: 'red', href: 'material-issue-list.html' }
+            ];
+        }
+        
+        async function fetchProcessFlow() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { step: '01', label: 'Purchase Indent', count: '24 records', color: 'blue', icon: 'fa-file-circle-plus', href: 'purchase-indent.html' },
+                { step: '02', label: 'RFQ', count: '18 records', color: 'sky', icon: 'fa-file-signature', href: 'request-for-quotation.html' },
+                { step: '03', label: 'Quotation', count: '42 received', color: 'violet', icon: 'fa-file-circle-check', href: 'quotation-receive.html' },
+                { step: '04', label: 'Purchase Order', count: '36 orders', color: 'orange', icon: 'fa-cart-shopping', href: 'purchase-order-creation.html?view=all' },
+                { step: '05', label: 'Authorization', count: '7 pending', color: 'green', icon: 'fa-shield-halved', href: 'material-receipt-note.html?view=pending' },
+                { step: '06', label: 'Receipt', count: '156 receipts', color: 'amber', icon: 'fa-boxes-packing', href: 'material-receipt-note.html' }
+            ];
+        }
+        
+        async function fetchWarehouses() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { name: 'Main Warehouse', receipts: 89, issues: 45, stockValue: '₹ 1.2 Cr' },
+                { name: 'Raw Material Store', receipts: 42, issues: 28, stockValue: '₹ 85 L' },
+                { name: 'Finished Goods', receipts: 25, issues: 16, stockValue: '₹ 2.1 Cr' }
+            ];
+        }
+        
+        async function fetchCategories() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { name: 'Raw Materials', count: 1240, color: '#3b82f6', percentage: 35 },
+                { name: 'Components', count: 890, color: '#8b5cf6', percentage: 25 },
+                { name: 'Finished Goods', count: 560, color: '#10b981', percentage: 16 },
+                { name: 'Consumables', count: 420, color: '#f59e0b', percentage: 12 },
+                { name: 'Packaging', count: 280, color: '#ef4444', percentage: 8 },
+                { name: 'Others', count: 150, color: '#6b7280', percentage: 4 }
+            ];
+        }
+        
+        async function fetchMovements() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { day: 'Mon', inward: 45, outward: 28 },
+                { day: 'Tue', inward: 52, outward: 35 },
+                { day: 'Wed', inward: 38, outward: 42 },
+                { day: 'Thu', inward: 61, outward: 31 },
+                { day: 'Fri', inward: 55, outward: 39 },
+                { day: 'Sat', inward: 28, outward: 15 },
+                { day: 'Sun', inward: 12, outward: 8 }
+            ];
+        }
+        
+        async function fetchRecentDocuments() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { docNo: 'PI-2024-00124', type: 'Purchase Indent', party: 'Production Dept', date: '2024-11-28', amount: '—', status: 'Pending' },
+                { docNo: 'RFQ-2024-00089', type: 'RFQ', party: 'Steel Suppliers Ltd', date: '2024-11-27', amount: '—', status: 'Sent' },
+                { docNo: 'PO-2024-00456', type: 'Purchase Order', party: 'Metro Steel Co', date: '2024-11-27', amount: '₹ 45.2 L', status: 'Approved' },
+                { docNo: 'MRN-2024-00789', type: 'Material Receipt', party: 'Metro Steel Co', date: '2024-11-26', amount: '2,450 kg', status: 'Completed' },
+                { docNo: 'MI-2024-00234', type: 'Material Issue', party: 'Production Line A', date: '2024-11-26', amount: '1,200 kg', status: 'Authorized' },
+                { docNo: 'PO-2024-00455', type: 'Purchase Order', party: 'Prime Alloys', date: '2024-11-25', amount: '₹ 28.5 L', status: 'Pending' },
+                { docNo: 'GRN-2024-00112', type: 'GRN', party: 'Prime Alloys', date: '2024-11-25', amount: '1,800 kg', status: 'Quality Check' }
+            ];
+        }
+        
+        async function fetchLowStock() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { itemCode: 'RM-STL-001', itemName: 'Stainless Steel 304 Sheet', current: 45, reorder: 100 },
+                { itemCode: 'RM-ALU-003', itemName: 'Aluminium 6061 Rod', current: 12, reorder: 50 },
+                { itemCode: 'CMP-BRG-007', itemName: 'Ball Bearing 6205', current: 8, reorder: 25 },
+                { itemCode: 'CON-WLD-002', itemName: 'Welding Electrode E6013', current: 150, reorder: 500 },
+                { itemCode: 'PKG-BOX-001', itemName: 'Corrugated Box 18x12x10', current: 200, reorder: 1000 }
+            ];
+        }
+        
+        async function fetchRecentReceipts() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { mrnNo: 'MRN-2024-00789', supplier: 'Metro Steel Co', poNo: 'PO-2024-00456', date: '2024-11-26', qty: '2,450 kg' },
+                { mrnNo: 'MRN-2024-00788', supplier: 'Prime Alloys', poNo: 'PO-2024-00455', date: '2024-11-25', qty: '1,800 kg' },
+                { mrnNo: 'MRN-2024-00787', supplier: 'Steel Suppliers Ltd', poNo: 'PO-2024-00454', date: '2024-11-24', qty: '3,200 kg' },
+                { mrnNo: 'MRN-2024-00786', supplier: 'Metro Steel Co', poNo: 'PO-2024-00453', date: '2024-11-23', qty: '1,500 kg' },
+                { mrnNo: 'MRN-2024-00785', supplier: 'Prime Alloys', poNo: 'PO-2024-00452', date: '2024-11-22', qty: '2,100 kg' }
+            ];
+        }
+        
+        async function fetchRecentIssues() {
+            await new Promise(r => setTimeout(r, 200));
+            return [
+                { voucherNo: 'MI-2024-00234', department: 'Production Line A', date: '2024-11-26', qty: '1,200 kg', status: 'Authorized' },
+                { voucherNo: 'MI-2024-00233', department: 'Fabrication Shop', date: '2024-11-25', qty: '850 kg', status: 'Authorized' },
+                { voucherNo: 'MI-2024-00232', department: 'Production Line B', date: '2024-11-24', qty: '2,100 kg', status: 'Authorized' },
+                { voucherNo: 'MI-2024-00231', department: 'Maintenance', date: '2024-11-23', qty: '350 kg', status: 'Pending' },
+                { voucherNo: 'MI-2024-00230', department: 'Quality Control', date: '2024-11-22', qty: '150 kg', status: 'Authorized' }
+            ];
+        }
+        
+        // Render functions
+        function renderKPIs(kpis) {
+            const container = document.getElementById('kpiGrid');
+            if (!container) return;
+            
+            container.innerHTML = kpis.map(kpi => `
+                <a class="kpi-card" href="${kpi.href}">
+                    <div class="kpi-header">
+                        <div class="kpi-icon ${kpi.color}"><i class="fa-solid ${kpi.icon}" aria-hidden="true"></i></a>
+                        <span class="kpi-trend ${kpi.trendType}">${kpi.trend}</span>
+                    </a>
+                    <div class="kpi-label">${kpi.label}</a>
+                    <div class="kpi-value">${kpi.value}</a>
+                    <div class="kpi-subtitle">${kpi.subtitle}</a>
+                </a>
+            `).join('');
+        }
+        
+        function renderProcessFlow(steps) {
+            const container = document.getElementById('processFlow');
+            if (!container) return;
+            
+            container.innerHTML = steps.map((step, index) => `
+                ${index > 0 ? '<i class="process-arrow fa-solid fa-chevron-right" aria-hidden="true"></i>' : ''}
+                <a class="process-step ${step.color}" href="${step.href}">
+                    <div class="process-icon"><i class="fa-solid ${step.icon}" aria-hidden="true"></i></a>
+                    <span class="process-number">${step.step}</span>
+                    <strong>${step.label}</strong>
+                    <small>${step.count}</small>
+                </a>
+            `).join('');
+        }
+        
+        function renderWarehouses(warehouses) {
+            const container = document.getElementById('warehouseList');
+            if (!container) return;
+            
+            container.innerHTML = warehouses.map(w => `
+                <div class="warehouse-card">
+                    <div class="warehouse-name">${w.name}</a>
+                    <div class="warehouse-stats">
+                        <span><strong>${w.receipts}</strong> Receipts</span>
+                        <span><strong>${w.issues}</strong> Issues</span>
+                        <span><strong>${w.stockValue}</strong> Value</span>
+                    </a>
+                </a>
+            `).join('');
+        }
+        
+        function renderCategories(categories) {
+            const donut = document.getElementById('categoryDonut');
+            const legend = document.getElementById('categoryLegend');
+            if (!donut || !legend) return;
+            
+            const total = categories.reduce((sum, c) => sum + c.count, 0);
+            donut.innerHTML = `<span><strong>${total.toLocaleString()}</strong><small>units</small></span>`;
+            
+            legend.innerHTML = categories.map(c => `
+                <div class="category-item">
+                    <span class="category-color"></span>
+                    <span>${c.name}</span>
+                    <strong>${c.count.toLocaleString()}</strong>
+                    <span>(${c.percentage}%)</span>
+                </a>
+            `).join('');
+        }
+        
+        function renderMovements(movements) {
+            const chart = document.getElementById('movementChart');
+            if (!chart) return;
+            
+            const maxVal = Math.max(...movements.flatMap(m => [m.inward, m.outward]));
+            
+            chart.innerHTML = `
+                <div class="movement-bars">
+                    ${movements.map(m => `
+                        <div class="movement-bar">
+                            <div>
+                                <div class="movement-bar-item inward"></a>
+                                <div class="movement-bar-item outward"></a>
+                            </a>
+                            <span>${m.day}</span>
+                        </a>
+                    `).join('')}
+                </a>
+                <div class="movement-legend">
+                    <span><i class="legend-dot inward"></i>Inward</span>
+                    <span><i class="legend-dot outward"></i>Outward</span>
+                </a>
+            `;
+        }
+        
+        function renderRecentDocuments(docs) {
+            const tbody = document.getElementById('recentDocumentsBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = docs.map(doc => `
+                <tr>
+                    <td><a href="#">${doc.docNo}</a></td>
+                    <td>${doc.type}</td>
+                    <td>${doc.party}</td>
+                    <td>${formatDate(doc.date)}</td>
+                    <td class="amount">${doc.amount}</td>
+                    <td><span class="status-badge ${doc.status.toLowerCase()}">${doc.status}</span></td>
+                    <td><i class="fa-solid fa-chevron-right"></i></td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderLowStock(items) {
+            const tbody = document.getElementById('lowStockBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = items.map(item => `
+                <tr>
+                    <td><code>${item.itemCode}</code></td>
+                    <td>${item.itemName}</td>
+                    <td><span class="amount negative">${item.current}</span></td>
+                    <td>${item.reorder}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderRecentReceipts(receipts) {
+            const tbody = document.getElementById('recentReceiptsBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = receipts.map(r => `
+                <tr>
+                    <td><a href="#">${r.mrnNo}</a></td>
+                    <td>${r.supplier}</td>
+                    <td>${r.poNo}</td>
+                    <td>${formatDate(r.date)}</td>
+                    <td>${r.qty}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderRecentIssues(issues) {
+            const tbody = document.getElementById('recentIssuesBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = issues.map(i => `
+                <tr>
+                    <td><a href="#">${i.voucherNo}</a></td>
+                    <td>${i.department}</td>
+                    <td>${formatDate(i.date)}</td>
+                    <td>${i.qty}</td>
+                    <td><span class="status-badge ${i.status.toLowerCase().replace(' ', '-')}">${i.status}</span></td>
+                </tr>
+            `).join('');
+        }
+        
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+    </script>
+</body>
+</html>

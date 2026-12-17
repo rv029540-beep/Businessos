@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purchase Workflow | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261216-layout-repair" />
+</head>
+<body class="erp-page">
+    <aside class="erp-sidebar" id="erpSidebar">
+        <a class="erp-brand" href="dashboard.html">
+            <span class="erp-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse & Purchase</small></span>
+        </a>
+        <nav class="erp-nav">
+            <a class="erp-nav-link" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            
+            <div class="erp-nav-heading">Purchase Process</div>
+            <a class="erp-nav-link" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="erp-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for Quotation</span></a>
+            <a class="erp-nav-link" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="erp-nav-link active" href="purchase-workflow.html"><i class="fa-solid fa-diagram-project"></i><span>Purchase Workflow</span></a>
+            <a class="erp-nav-link" href="purchase-order-creation.html"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="erp-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material Receipt Note</span></a>
+            
+            <div class="erp-nav-heading">Material Management</div>
+            <a class="erp-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="erp-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            
+            <div class="erp-nav-heading">Inventory & Stock</div>
+            <a class="erp-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item Master</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            
+            <div class="erp-nav-heading">Reports</div>
+            <a class="erp-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Purchase Reports</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+    </aside>
+
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <div class="erp-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchBox" type="search" placeholder="Global Search..." />
+            </div>
+        </header>
+
+        <main class="erp-content">
+            <div class="workflow-page-heading">
+                <div class="workflow-heading-copy">
+                    <h1>Purchase Workflow</h1>
+                    <p>End-to-end view of the purchase process from indent to receipt.</p>
+                    <div class="workflow-heading-actions">
+                        <button id="newWorkflowBtn" class="btn-primary" type="button"><i class="fa-solid fa-plus"></i> New Workflow</button>
+                        <button id="saveWorkflowBtn" class="btn-secondary" type="button"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                        <a class="btn-primary" href="purchase-order-creation.html?view=new"><i class="fa-solid fa-cart-shopping"></i> Create PO</a>
+                    </div>
+                </div>
+            </div>
+            <div class="workflow-toolbar">
+                <button id="openRFQListBtn" class="btn-secondary" title="Open Request for Quotation list" onclick="window.location.href='request-for-quotation.html'">Request for Quotation List</button>
+                <button id="openQuotationReceiveBtn" class="btn-secondary" title="Open Quotation Receive" onclick="window.location.href='quotation-receive.html'">Quotation Receive</button>
+                <button class="btn-secondary" title="Open Material Receipt Note" onclick="window.location.href='material-receipt-note.html'">Material Receipt Note</button>
+            </div>
+
+        <section class="voucher-form-card">
+            <div class="voucher-grid">
+                <div class="field-group">
+                    <label for="workflowId">Workflow ID</label>
+                    <input id="workflowId" type="text" readonly />
+                </div>
+                <div class="field-group">
+                    <label for="indentNo">Indent No.</label>
+                    <input id="indentNo" type="text" readonly />
+                </div>
+                <div class="field-group">
+                    <label for="indentDate">Indent Date</label>
+                    <input id="indentDate" type="date" />
+                </div>
+                <div class="field-group">
+                    <label for="requestedBy">Requested By</label>
+                    <select id="requestedBy"></select>
+                </div>
+                <div class="field-group full-width">
+                    <label for="description">Description</label>
+                    <textarea id="description" rows="3" placeholder="Enter indent description"></textarea>
+                </div>
+                <div class="field-group">
+                    <label for="rfqNo">Request for Quotation No.</label>
+                    <input id="rfqNo" type="text" placeholder="Enter Request for Quotation number" />
+                </div>
+                <div class="field-group">
+                    <label for="rfqDate">Request for Quotation Date</label>
+                    <input id="rfqDate" type="date" />
+                </div>
+                <div class="field-group">
+                    <label for="rfqStatus">Request for Quotation Status</label>
+                    <select id="rfqStatus">
+                        <option value="">Select status</option>
+                        <option value="Issued">Issued</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Received">Received</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="quotationNo">Quotation No.</label>
+                    <input id="quotationNo" type="text" placeholder="Enter quotation number" />
+                </div>
+                <div class="field-group">
+                    <label for="quotationDate">Quotation Receive Date</label>
+                    <input id="quotationDate" type="date" />
+                </div>
+                <div class="field-group">
+                    <label for="quotationAmount">Quotation Amount</label>
+                    <input id="quotationAmount" type="number" min="0" step="0.01" placeholder="0.00" />
+                </div>
+                <div class="field-group">
+                    <label for="poNo">Purchase Order No.</label>
+                    <input id="poNo" type="text" readonly />
+                </div>
+                <div class="field-group">
+                    <label for="poStatus">PO Status</label>
+                    <input id="poStatus" type="text" readonly />
+                </div>
+            </div>
+        </section>
+
+        <section class="voucher-table-card">
+            <div class="voucher-table-wrapper">
+                <table class="voucher-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Indent No.</th>
+                            <th>Requested By</th>
+                            <th>Request for Quotation No.</th>
+                            <th>Quotation No.</th>
+                            <th>PO No.</th>
+                            <th>Workflow Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workflowTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    </div>
+    <script src="../js/ims-store.js"></script>
+    <script src="../js/searchText.js"></script>
+    <script src="../js/header-user.js?v=session-authenticated-state"></script>
+    <script src="../js/purchase-workflow.js"></script>
+    <script src="../js/voucher-toolbar.js?v=20261102-filter-fields"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warehouse Stock | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="../css/pages/warehouse-stock.css?v=20261217-business-os" />
+</head>
+<body class="erp-page warehouse-stock-page">
+    <aside class="erp-sidebar" id="erpSidebar">
+        <a class="erp-brand" href="dashboard.html">
+            <span class="erp-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse & Purchase</small></span>
+        </div>
+        <nav class="erp-nav">
+            <a class="erp-nav-link" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            
+            <div class="erp-nav-heading">Purchase Process</div>
+            <a class="erp-nav-link" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="erp-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for quotation</span></a>
+            <a class="erp-nav-link" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="erp-nav-link" href="purchase-order-creation.html"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="erp-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material receipt note</span></a>
+            
+            <div class="erp-nav-heading">Material Management</div>
+            <a class="erp-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="erp-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            
+            <div class="erp-nav-heading">Inventory & Stock</div>
+            <a class="erp-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item Master</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="erp-nav-link active" href="warehouse-stock.html"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            
+            <div class="erp-nav-heading">Reports</div>
+            <a class="erp-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Purchase Reports</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+    </aside>
+
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <div class="erp-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchBox" type="search" placeholder="Global Search..." />
+            </div>
+        </header>
+
+        <main class="erp-content">
+            <div class="workflow-page-heading warehouse-page-heading ws-page-header">
+                <div class="workflow-heading-copy">
+                    <h1>Warehouse Stock</h1>
+                    <p>View and manage current inventory levels across warehouses.</p>
+                    <div class="workflow-heading-actions ws-toolbar-actions">
+                        <button id="addStockButton" class="btn-primary ws-btn ws-btn-primary" type="button"><i class="fa-solid fa-plus"></i> Add Stock</button>
+                        <a class="btn-secondary ws-btn" href="data-backup.html"><i class="fa-solid fa-download"></i> Backup Data</a>
+                    </div>
+                </div>
+            </div>
+
+            <section class="warehouse-kpis ws-summary-grid" aria-label="Warehouse stock summary">
+                <article class="warehouse-kpi ws-summary-card">
+                    <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                    <div><h3>Total stock items</h3><strong id="productCount">0</strong></div>
+                </article>
+                <article class="warehouse-kpi ws-summary-card">
+                    <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
+                    <div><h3>Total warehouses</h3><strong id="warehouseCount">0</strong></div>
+                </article>
+                <article class="warehouse-kpi ws-summary-card">
+                    <i class="fa-solid fa-cubes" aria-hidden="true"></i>
+                    <div><h3>Total stock qty</h3><strong id="unitCount">0</strong></div>
+                </article>
+                <article class="warehouse-kpi warehouse-kpi-alert ws-summary-card">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <div><h3>Low stock items</h3><strong id="lowCount">0</strong></div>
+                </article>
+            </section>
+
+            <section class="erp-card warehouse-inventory-card ws-table-card">
+                <div class="erp-card-header">
+                    <h2>Current Inventory</h2>
+                    <div class="warehouse-toolbar ws-toolbar">
+                        <div class="erp-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input id="search" class="ws-search" type="search" placeholder="Search item, SKU or location" aria-label="Search inventory" />
+                        </div>
+                        <select id="statusFilter" aria-label="Filter by stock status">
+                            <option value="all">All status</option>
+                            <option value="in">In stock</option>
+                            <option value="low">Low stock</option>
+                            <option value="out">Out of stock</option>
+                        </select>
+                        <button id="clearFilters" class="btn-secondary ws-btn" type="button">Clear filters</button>
+                    </div>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-table-container ws-table-wrapper">
+                        <table class="erp-table ws-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Location</th>
+                                    <th>Available</th>
+                                    <th class="hide-mobile">Reorder at</th>
+                                    <th class="hide-mobile">Unit value</th>
+                                    <th>Status</th>
+                                    <th><span class="sr-only">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockRows"></tbody>
+                        </table>
+                        <div id="emptyState" class="erp-empty" hidden>No stock items match the current filters.</div>
+                    </div>
+                    <p id="resultCount" class="warehouse-result-count">0 items</p>
+                </div>
+            </section>
+
+            <section class="warehouse-insights ws-bottom-grid" aria-label="Warehouse stock insights">
+                <article class="erp-card warehouse-low-stock ws-panel">
+                    <div class="erp-card-header">
+                        <h3><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Low stock alert</h3>
+                        <span id="lowStockCount" class="warehouse-insight-count">0</span>
+                    </div>
+                    <div class="erp-card-body">
+                        <div class="erp-table-container">
+                            <table class="erp-table">
+                                <thead><tr><th>Item</th><th>Location</th><th>Qty</th></tr></thead>
+                                <tbody id="lowStockRows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </article>
+                <article class="erp-card warehouse-overview ws-panel">
+                    <div class="erp-card-header">
+                        <h3><i class="fa-solid fa-chart-column" aria-hidden="true"></i> Stock overview</h3>
+                        <span id="stockOverviewPeriod">All locations</span>
+                    </div>
+                    <div class="erp-card-body">
+                        <div id="stockOverviewChart" class="warehouse-overview-chart"></div>
+                    </div>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="stockDialog" aria-labelledby="dialogTitle">
+        <form id="stockForm" method="dialog">
+            <div class="erp-card-header">
+                <h2 id="dialogTitle">Add stock item</h2>
+                <button class="erp-btn-secondary" id="closeDialog" type="button" aria-label="Close dialog">×</button>
+            </div>
+            <div class="erp-card-body">
+                <p id="formNotice" class="erp-alert erp-alert-danger" role="alert" hidden></p>
+                <input id="itemId" type="hidden" />
+                <div class="erp-form-grid">
+                    <div class="erp-field">
+                        <label for="itemName">Item name</label>
+                        <input id="itemName" required maxlength="80" autocomplete="off" />
+                    </div>
+                    <div class="erp-field">
+                        <label for="sku">SKU</label>
+                        <input id="sku" required maxlength="30" autocomplete="off" />
+                    </div>
+                    <div class="erp-field">
+                        <label for="location">Location</label>
+                        <input id="location" required maxlength="50" autocomplete="off" />
+                    </div>
+                    <div class="erp-field">
+                        <label for="quantity">Available units</label>
+                        <input id="quantity" required type="number" min="0" step="1" />
+                    </div>
+                    <div class="erp-field">
+                        <label for="reorderLevel">Reorder level</label>
+                        <input id="reorderLevel" required type="number" min="0" step="1" />
+                    </div>
+                    <div class="erp-field">
+                        <label for="unitValue">Unit value (₹)</label>
+                        <input id="unitValue" required type="number" min="0" step="0.01" />
+                    </div>
+                </div>
+                <div class="erp-dialog-actions">
+                    <button id="deleteItem" class="erp-btn-danger" type="button" hidden>Delete</button>
+                    <button class="erp-btn-secondary" id="cancelDialog" type="button">Cancel</button>
+                    <button class="erp-btn-primary" type="submit">Save item</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+      (() => {
+        'use strict';
+        const STORAGE_KEY = 'ims.warehouse-stock.v1';
+        const defaults = [
+          {id:'1',name:'A4 Copier Paper',sku:'PAP-A4-80',location:'Aisle A-01',quantity:148,reorderLevel:50,unitValue:315},
+          {id:'2',name:'Safety Gloves',sku:'PPE-GLV-M',location:'Aisle C-04',quantity:18,reorderLevel:25,unitValue:89.5},
+          {id:'3',name:'Packing Tape',sku:'PKG-TAPE-48',location:'Aisle B-02',quantity:0,reorderLevel:20,unitValue:42}
+        ];
+      const $ = (id) => document.getElementById(id);
+      const currency = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+      const number = new Intl.NumberFormat('en-IN');
+      let stock = loadStock();
+      function loadStock(){try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); return Array.isArray(saved) ? saved : defaults; } catch { return defaults; }}
+      function persist(){localStorage.setItem(STORAGE_KEY, JSON.stringify(stock));}
+      function level(item){return item.quantity === 0 ? 'out' : item.quantity <= item.reorderLevel ? 'low' : 'in';}
+      function levelLabel(status){return status === 'in' ? 'In stock' : status === 'low' ? 'Low stock' : 'Out of stock';}
+      function makeCell(content, className = '') {
+        const cell = document.createElement('td');
+        cell.className = className;
+        if (content instanceof Node) cell.append(content);
+        else cell.textContent = content;
+        return cell;
+      }
+      function render() {
+        const query = $('search').value.trim().toLowerCase();
+        const filter = $('statusFilter').value;
+        const view = stock.filter((item) => {
+          const matches = [item.name, item.sku, item.location].some((value) => value.toLowerCase().includes(query));
+          return matches && (filter === 'all' || level(item) === filter);
+        });
+        const rows = $('stockRows');
+        rows.replaceChildren();
+        view.forEach((item) => {
+          const status = level(item);
+          const itemCell = document.createElement('td');
+          const name = document.createElement('span'); name.className = 'item-name'; name.textContent = item.name;
+          const sku = document.createElement('span'); sku.className = 'item-code'; sku.textContent = item.sku;
+          itemCell.append(name, sku);
+          const badge = document.createElement('span'); badge.className = `badge ${status} ws-status ws-status-${status}`; badge.textContent = levelLabel(status);
+          const editButton = document.createElement('button'); editButton.className = 'icon-btn ws-action-btn ws-edit'; editButton.type = 'button'; editButton.textContent = 'Edit'; editButton.setAttribute('aria-label', `Edit ${item.name}`); editButton.addEventListener('click', () => openEditor(item));
+          const actions = document.createElement('div'); actions.className = 'row-actions'; actions.append(editButton);
+          const row = document.createElement('tr');
+          row.append(itemCell, makeCell(item.location), makeCell(number.format(item.quantity)), makeCell(number.format(item.reorderLevel), 'hide-mobile'), makeCell(currency.format(item.unitValue), 'hide-mobile'), makeCell(badge), makeCell(actions));
+          rows.append(row);
+        });
+        $('emptyState').hidden = view.length !== 0;
+        $('resultCount').textContent = `${view.length} of ${stock.length} items`;
+        $('productCount').textContent = number.format(stock.length);
+        $('unitCount').textContent = number.format(stock.reduce((sum, item) => sum + item.quantity, 0));
+        $('lowCount').textContent = number.format(stock.filter((item) => level(item) !== 'in').length);
+        $('warehouseCount').textContent = number.format(new Set(stock.map((item) => item.location)).size);
+        const lowStock = stock.filter((item) => level(item) !== 'in');
+        $('lowStockCount').textContent = number.format(lowStock.length);
+        $('lowStockRows').replaceChildren();
+        lowStock.slice(0, 5).forEach((item) => {
+          const row = document.createElement('tr');
+          row.append(makeCell(item.name), makeCell(item.location), makeCell(number.format(item.quantity)));
+          $('lowStockRows').append(row);
+        });
+        const locationTotals = new Map();
+        stock.forEach((item) => locationTotals.set(item.location, (locationTotals.get(item.location) || 0) + item.quantity));
+        const chartEntries = [...locationTotals.entries()].sort((left, right) => right[1] - left[1]).slice(0, 5);
+        const maxQuantity = Math.max(1, ...chartEntries.map((entry) => entry[1]));
+        $('stockOverviewChart').replaceChildren();
+        chartEntries.forEach(([location, quantity]) => {
+          const bar = document.createElement('div');
+          bar.className = 'warehouse-overview-bar';
+          const fill = document.createElement('span');
+          fill.style.height = `${Math.max(8, (quantity / maxQuantity) * 100)}%`;
+          const label = document.createElement('small');
+          label.textContent = location;
+          bar.append(fill, label);
+          $('stockOverviewChart').append(bar);
+        });
+      }
+      function openEditor(item){$('stockForm').reset();$('formNotice').textContent='';$('dialogTitle').textContent=item?'Edit stock item':'Add stock item';$('itemId').value=item?.id||'';['itemName','sku','location','quantity','reorderLevel','unitValue'].forEach(key=>{$(key).value=item?.[key]??'';});$('deleteItem').hidden=!item;$('stockDialog').showModal();$('itemName').focus();}
+      $('addStockButton').addEventListener('click',()=>openEditor());$('closeDialog').addEventListener('click',()=>$('stockDialog').close());$('cancelDialog').addEventListener('click',()=>$('stockDialog').close());$('search').addEventListener('input',render);$('statusFilter').addEventListener('change',render);$('clearFilters').addEventListener('click',()=>{$('search').value='';$('statusFilter').value='all';render();});
+      $('stockForm').addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;const item={id:$('itemId').value||crypto.randomUUID(),name:$('itemName').value.trim(),sku:$('sku').value.trim().toUpperCase(),location:$('location').value.trim(),quantity:Number($('quantity').value),reorderLevel:Number($('reorderLevel').value),unitValue:Number($('unitValue').value)};if(stock.some(entry=>entry.sku===item.sku&&entry.id!==item.id)){$('formNotice').textContent='SKU must be unique.';return;}const index=stock.findIndex(entry=>entry.id===item.id);if(index>=0)stock[index]=item;else stock.push(item);persist();$('stockDialog').close();render();});
+      $('deleteItem').addEventListener('click',()=>{const id=$('itemId').value;if(id&&confirm('Delete this stock item?')){stock=stock.filter(item=>item.id!==id);persist();$('stockDialog').close();render();}});render();
+    })();
+  </script>
+</body>
+</html>

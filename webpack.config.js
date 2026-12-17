@@ -2,11 +2,14 @@ const path = require('path');
 const Dotenv = require('dotenv-webpack');
 
 module.exports = {
-  entry: './js/app.js',
+  entry: {
+    app: './js/app.js',
+    'env-config': './js/env-config.js'
+  },
   mode: 'development',
   devtool: 'source-map',
   output: {
-    filename: 'bundle.js',
+    filename: '[name].bundle.js',
     path: path.resolve(__dirname, 'dist'),
     clean: true,
   },

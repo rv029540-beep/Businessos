@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business OS Login</title>
+    <link rel="stylesheet" href="../css/index.css?v=20261218-login-reference">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-brand">
+                <span class="logo-mark" aria-hidden="true">B</span>
+                <span>Business OS</span>
+            </div>
+            <p class="login-tagline">Work Smarter. Grow Faster.</p>
+        </div>
+
+        <div class="login-content">
+            <div class="login-image">
+                <img src="../images/login-visual.png?v=1" alt="" class="login-illustration">
+            </div>
+
+            <div class="login-card">
+                <div class="login-card-logo" aria-hidden="true">
+                    <svg viewBox="0 0 80 80" role="presentation">
+                        <defs>
+                            <linearGradient id="login-logo-gradient" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#08b5f4"></stop>
+                                <stop offset="0.52" stop-color="#1265ff"></stop>
+                                <stop offset="1" stop-color="#8455f6"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path d="M22 8h35a12 12 0 0 1 0 24H30a6 6 0 0 0 0 12h26a12 12 0 0 1 0 24H17l9-13h30a4 4 0 0 0 0-8H29a14 14 0 0 1-9-25H17z" fill="url(#login-logo-gradient)"></path>
+                        <circle cx="23" cy="14" r="7" fill="#4385ff"></circle>
+                    </svg>
+                </div>
+                <h1>Welcome Back</h1>
+                <p class="login-subtitle">Sign in to your Business OS account</p>
+
+                <form id="loginForm" class="login-form">
+                    <div class="login-field">
+                        <svg class="login-field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+                        <input type="email" id="email" name="email" placeholder="Email Address" aria-label="Email Address" autocomplete="username" required>
+                    </div>
+
+                    <div class="login-field">
+                        <svg class="login-field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path><path d="M12 14v3"></path></svg>
+                        <input type="password" id="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle" aria-label="Show password">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn-primary login-btn">
+                        Sign In <span class="arrow">→</span>
+                    </button>
+
+                    <p id="loginMessage" class="login-message" role="alert" aria-live="polite"></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/login.js?v=session-authenticated-state"></script>
+</body>
+</html>

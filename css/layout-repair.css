@@ -7,6 +7,84 @@
   --layout-gap: 20px;
 }
 
+/* Shared action buttons stay aligned across ERP pages. */
+.erp-page .btn,
+.erp-page .erp-btn,
+.erp-page .btn-primary,
+.erp-page .erp-btn-primary,
+.erp-page .btn-secondary,
+.erp-page .erp-btn-secondary,
+.erp-page .btn-danger,
+.erp-page .erp-btn-danger,
+.erp-page .btn-outline,
+.erp-page .erp-btn-outline,
+.erp-page .action-btn,
+.erp-page .page-btn,
+.dashboard-page .btn:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn:not(.dashboard-quick-btn),
+.dashboard-page .btn-primary:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-primary:not(.dashboard-quick-btn),
+.dashboard-page .btn-secondary:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-secondary:not(.dashboard-quick-btn),
+.dashboard-page .btn-danger:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-danger:not(.dashboard-quick-btn),
+.dashboard-page .btn-outline:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-outline:not(.dashboard-quick-btn) {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.erp-page .workflow-heading-actions,
+.erp-page .workflow-toolbar,
+.erp-page .erp-dialog-actions,
+.erp-page .ws-toolbar-actions,
+.erp-page .inventory-actions,
+.erp-page .filter-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: fit-content;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.erp-page .workflow-heading-actions {
+  grid-auto-columns: minmax(220px, 1fr);
+}
+
+.erp-page .workflow-toolbar {
+  grid-auto-columns: minmax(200px, 1fr);
+}
+
+.erp-page .erp-dialog-actions {
+  grid-auto-columns: minmax(120px, 1fr);
+  margin-left: auto;
+}
+
+.erp-page .ws-toolbar-actions {
+  grid-auto-columns: minmax(160px, 1fr);
+}
+
+.erp-page .inventory-actions {
+  grid-auto-columns: minmax(108px, 1fr);
+}
+
+.erp-page .filter-actions {
+  grid-auto-columns: minmax(100px, 1fr);
+}
+
+.erp-page .workflow-heading-actions:has(> .erp-tabs) {
+  display: block;
+  width: auto;
+  overflow: visible;
+}
+
 html {
   min-width: 320px;
   overflow-x: hidden;
@@ -258,6 +336,15 @@ body.erp-page {
 }
 
 @media (max-width: 600px) {
+  .erp-page .workflow-heading-copy {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .erp-page .workflow-heading-actions {
+    width: 100%;
+  }
+
   .erp-page .erp-topbar {
     gap: 8px;
     padding: 8px 12px;
@@ -326,7 +413,6 @@ body.erp-page {
 }
 
 .erp-page.warehouse-stock-page .workflow-heading-actions {
-  display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 14px;
@@ -595,8 +681,6 @@ body.erp-page {
 }
 
 .erp-page.warehouse-stock-page #stockDialog .erp-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
   gap: 10px;
   margin-top: 18px;
 }

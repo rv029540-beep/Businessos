@@ -11,6 +11,7 @@ module.exports = {
   output: {
     filename: '[name].bundle.js',
     path: path.resolve(__dirname, 'dist'),
+    publicPath: '/dist/',
     clean: true,
   },
   devServer: {
@@ -18,6 +19,7 @@ module.exports = {
       { directory: path.join(__dirname, 'html'), publicPath: '/' },
       { directory: path.join(__dirname, 'css'), publicPath: '/css' },
       { directory: path.join(__dirname, 'js'), publicPath: '/js' },
+      { directory: path.join(__dirname, 'images'), publicPath: '/images' },
     ],
     port: 8080,
     open: true,

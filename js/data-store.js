@@ -14,8 +14,8 @@
   let activeUsername;
 
   // Supabase configuration
-  const SUPABASE_URL = process.env.SUPABASE_URL || 'https://your-project-ref.supabase.co';
-  const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'your-anon-key';
+  const SUPABASE_URL = (typeof window !== 'undefined' && window.ENV_CONFIG && window.ENV_CONFIG.SUPABASE_URL) || 'https://your-project-ref.supabase.co';
+  const SUPABASE_ANON_KEY = (typeof window !== 'undefined' && window.ENV_CONFIG && window.ENV_CONFIG.SUPABASE_ANON_KEY) || 'your-anon-key';
   let supabaseClient = null;
 
   function initSupabase() {

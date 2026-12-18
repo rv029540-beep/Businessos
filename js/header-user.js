@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
     topUserLink = document.createElement('a');
     topUserLink.id = 'topUserLink';
     topUserLink.className = 'top-user';
-    topUserLink.href = 'index.html';
+    topUserLink.href = 'login.html';
     topUserLink.setAttribute('aria-label', 'Login');
     topUserLink.innerHTML = '<i class="fa-solid fa-user" aria-hidden="true"></i><span id="topUserLabel"></span>';
   }

@@ -117,7 +117,7 @@
 
   updateSummary();
   if (window.location.hostname.endsWith('.github.io')) {
-    const backLink = document.querySelector('a[href="index.html"]');
+    const backLink = document.querySelector('a[href="login.html"]');
     if (backLink) {
       backLink.href = 'dashboard.html';
       backLink.textContent = 'Back to app';

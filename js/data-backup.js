@@ -91,7 +91,7 @@
     const existing = getRecords();
     const overwritten = records.filter(([key]) => Object.hasOwn(existing, key)).length;
     const confirmed = window.confirm(
-      `Restore ${records.length} records?${overwritten ? `\n\n${overwritten} existing records with matching keys will be replaced.` : ''}\n\nThis import stays in this browser; on the app server it will sync to the configured database.`
+      `Restore ${records.length} records?${overwritten ? `\n\n${overwritten} existing records with matching keys will be replaced.` : ''}\n\nThis import will be saved to your organization's database and cached in this browser.`
     );
     if (!confirmed) return;
 

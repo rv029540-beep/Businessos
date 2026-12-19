@@ -4,7 +4,8 @@ const Dotenv = require('dotenv-webpack');
 module.exports = {
   entry: {
     app: './js/app.js',
-    'env-config': './js/env-config.js'
+    'env-config': './js/env-config.js',
+    'supabase-runtime': './js/supabase-runtime.js'
   },
   mode: 'development',
   devtool: 'source-map',

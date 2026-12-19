@@ -3,15 +3,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#11172d" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data:; font-src 'self' https://cdnjs.cloudflare.com; connect-src 'self'; frame-src 'self'; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;" />
     <title>Dashboard | Business OS</title>
-    <link rel="stylesheet" href="../css/dashboard.css?v=20261107-category-panel-fix" />
-    <link rel="stylesheet" href="../css/common-header.css" />
-    <link rel="stylesheet" href="../css/skeuomorphic.css?v=4" />
     <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
-    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/dashboard.css?v=20261216-dashboard-topbar" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
     <link rel="stylesheet" href="../css/layout-repair.css?v=20261216-layout-repair" />
 </head>
 <body class="dashboard-page">
@@ -31,7 +27,7 @@
             <div class="dashboard-nav-heading">Material management</div>
             <a class="dashboard-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
             <a class="dashboard-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
-            <div class="dashboard-nav-heading">Inventory stock</div>
+            <div class="dashboard-nav-heading">Inventory &amp; stock</div>
             <a class="dashboard-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item &amp; Account Masters</span></a>
             <a class="dashboard-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
             <a class="dashboard-nav-link" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
@@ -58,10 +54,13 @@
                 <ul id="searchResults" class="search-dropdown"></ul>
             </div>
             <div class="dashboard-topbar-spacer"></div>
-            <div class="dashboard-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span id="dashboardToday"></span></div>
-            <div class="dashboard-user-profile">
-                <i class="fa-solid fa-user" aria-hidden="true"></i>
-                <span id="usernameDisplay">User</span>
+            <div class="dashboard-topbar-end">
+                <div class="dashboard-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span id="dashboardToday"></span></div>
+                <div class="dashboard-user-info" id="dashboardUserInfo">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    <span id="dashboardUserName">User</span>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </div>
             </div>
             <div class="top-actions dashboard-session">
                 <a class="top-home dashboard-home-link" href="dashboard.html"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Dashboard</span></a>
@@ -86,48 +85,48 @@
             <p id="dashboardError" class="dashboard-error" role="alert" hidden></p>
 
             <section class="dashboard-kpis" aria-label="Operations summary">
-                <div class="dashboard-kpi kpi-blue">
+                <a class="dashboard-kpi kpi-blue" href="purchase-indent.html">
                     <span class="kpi-icon"><i class="fa-solid fa-file-circle-plus"></i></span>
                     <span class="kpi-label">Purchase Indents</span>
                     <strong id="kpiIndents">0</strong>
-                    <span class="kpi-foot"><span id="kpiIndentsPending">0 pending</span></span>
-                </div>
-                <div class="dashboard-kpi kpi-sky">
+                    <span class="kpi-foot"><span id="kpiIndentsPending">pending</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-sky" href="request-for-quotation.html">
                     <span class="kpi-icon"><i class="fa-solid fa-file-signature"></i></span>
                     <span class="kpi-label">RFQs Sent</span>
                     <strong id="kpiRfqs">0</strong>
-                    <span class="kpi-foot"><span id="kpiRfqsPending">0 pending</span></span>
-                </div>
-                <div class="dashboard-kpi kpi-violet">
+                    <span class="kpi-foot"><span id="kpiRfqsPending">0 pending</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-violet" href="quotation-receive.html">
                     <span class="kpi-icon"><i class="fa-solid fa-file-circle-check"></i></span>
                     <span class="kpi-label">Quotations</span>
                     <strong id="kpiQuotations">0</strong>
-                    <span class="kpi-foot"><span>Received</span></span>
-                </div>
-                <div class="dashboard-kpi kpi-orange">
+                    <span class="kpi-foot"><span>Received</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-orange" href="purchase-order-creation.html?view=all">
                     <span class="kpi-icon"><i class="fa-solid fa-cart-shopping"></i></span>
                     <span class="kpi-label">Purchase Orders</span>
                     <strong id="kpiOrders">0</strong>
-                    <span class="kpi-foot"><span id="kpiOrderValue">₹ 0.00 total value</span></span>
-                </div>
-                <div class="dashboard-kpi kpi-amber">
+                    <span class="kpi-foot"><span id="kpiOrderValue">₹ 0.00 total value</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-amber" href="material-receipt-note.html?view=pending">
                     <span class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></span>
                     <span class="kpi-label">Pending Authorization</span>
                     <strong id="kpiAuthorization">0</strong>
-                    <span class="kpi-foot"><span>Purchase orders</span></span>
-                </div>
-                <div class="dashboard-kpi kpi-green">
+                    <span class="kpi-foot"><span>Purchase orders</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-green" href="material-receipt-note.html">
                     <span class="kpi-icon"><i class="fa-solid fa-boxes-packing"></i></span>
                     <span class="kpi-label">Material Receipts</span>
                     <strong id="kpiReceipts">0</strong>
-                    <span class="kpi-foot"><span id="kpiReceiptQty">0 units received</span></span>
-                </div>
-                <div class="dashboard-kpi kpi-red">
+                    <span class="kpi-foot"><span id="kpiReceiptQty">0 units received</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="dashboard-kpi kpi-red" href="material-issue-list.html">
                     <span class="kpi-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
                     <span class="kpi-label">Material Issues</span>
                     <strong id="kpiIssues">0</strong>
-                    <span class="kpi-foot"><span id="kpiIssueQty">Authorized issues</span></span>
-                </div>
+                    <span class="kpi-foot"><span id="kpiIssueQty">Authorized issues</span><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
             </section>
 
             <section class="dashboard-panel process-panel" aria-labelledby="processTitle">
@@ -234,8 +233,7 @@
         </main>
     </div>
     <script src="../dist/env-config.bundle.js"></script>
-    <script src="../js/supabase-config.js?v=session-authenticated-state"></script>
-    <script src="../js/data-store.js?v=session-authenticated-state"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
     <script src="../js/ims-store.js"></script>
     <script src="../js/searchText.js"></script>
     <script src="../js/header-user.js?v=session-authenticated-state"></script>

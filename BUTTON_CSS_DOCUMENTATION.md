@@ -77,24 +77,23 @@ All button variants include `margin-right: 8px` for consistent spacing between b
 ## Pages Using Common ERP CSS
 
 1. `dashboard.html`
-2. `dashboard-new.html`
-3. `purchase-indent.html`
-4. `stock-ledger.html`
-5. `registers.html`
-6. `quotation-receive.html`
-7. `material-receipt-note.html`
-8. `purchase-order-creation.html`
-9. `request-for-quotation.html`
-10. `material-issue-list.html`
-11. `material-authorize.html`
-12. `item-master.html`
-13. `inventory.html`
-14. `warehouse-stock.html`
-15. `purchase-order-list.html`
-16. `purchase-workflow.html`
-17. `voucher-create.html`
-18. `data-backup.html`
-19. `index.html`
+2. `purchase-indent.html`
+3. `stock-ledger.html`
+4. `registers.html`
+5. `quotation-receive.html`
+6. `material-receipt-note.html`
+7. `purchase-order-creation.html`
+8. `request-for-quotation.html`
+9. `material-issue-list.html`
+10. `material-authorize.html`
+11. `item-master.html`
+12. `inventory.html`
+13. `warehouse-stock.html`
+14. `purchase-order-list.html`
+15. `purchase-workflow.html`
+16. `voucher-create.html`
+17. `data-backup.html`
+18. `index.html`
 
 ## Color Palette
 
@@ -109,8 +108,8 @@ All button variants include `margin-right: 8px` for consistent spacing between b
 
 ## Testing
 
-All 19 pages verified loading with HTTP 200 status:
-- Dashboard pages: `dashboard.html`, `dashboard-new.html`
+All 18 pages verified loading with HTTP 200 status:
+- Dashboard: `dashboard.html`
 - Purchase pages: `purchase-indent.html`, `purchase-order-creation.html`, `purchase-order-list.html`, `purchase-workflow.html`
 - RFQ/Quotation: `request-for-quotation.html`, `quotation-receive.html`
 - Material: `material-receipt-note.html`, `material-issue-list.html`, `material-authorize.html`

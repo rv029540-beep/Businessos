@@ -410,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
     month: 'short', day: '2-digit', year: 'numeric'
   }).format(today);
 
-  // Populate user info in topbar (dashboard-new.html)
+  // Populate the dashboard user info in the topbar.
   const userNameEl = $('dashboardUserName');
   if (userNameEl) {
     // Try to get user from session storage or localStorage
@@ -424,22 +424,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else {
       userNameEl.textContent = 'Guest';
-    }
-  }
-
-  // Populate user info in topbar (dashboard.html)
-  const usernameDisplayEl = $('usernameDisplay');
-  if (usernameDisplayEl) {
-    const userData = sessionStorage.getItem('softManagerUser') || localStorage.getItem('softManagerUser');
-    if (userData) {
-      try {
-        const user = JSON.parse(userData);
-        usernameDisplayEl.textContent = user.fullName || user.username || user.name || 'User';
-      } catch (e) {
-        usernameDisplayEl.textContent = 'User';
-      }
-    } else {
-      usernameDisplayEl.textContent = 'Guest';
     }
   }
 

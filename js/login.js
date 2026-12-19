@@ -4,6 +4,24 @@ window.addEventListener('DOMContentLoaded', function () {
 
   if (!form) return;
 
+  const client = window.SUPABASE_CLIENT;
+  const submitButton = form.querySelector('[type="submit"]');
+
+  if (!client) {
+    message.textContent = 'Database configuration is unavailable. Please contact your administrator.';
+    message.hidden = false;
+    submitButton.disabled = true;
+    return;
+  }
+
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) throw error;
+    if (data.session) window.location.replace('dashboard.html');
+  }).catch((error) => {
+    message.textContent = `Unable to check your sign-in session: ${error.message}`;
+    message.hidden = false;
+  });
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     const email = document.getElementById('email').value.trim();
@@ -15,21 +33,18 @@ window.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    // LocalStorage-only mode - accept any credentials and set default user
-    const defaultUser = {
-      username: 'admin',
-      fullName: 'Admin User',
-      email: email,
-      role: 'Administrator',
-      loggedInAt: new Date().toISOString()
-    };
-    localStorage.setItem('softManagerUser', JSON.stringify(defaultUser));
-    localStorage.setItem('softManagerLoggedIn', 'true');
-
-    message.textContent = '';
-    message.hidden = true;
-
-    window.location.replace('dashboard-new.html');
+    submitButton.disabled = true;
+    message.textContent = 'Signing in…';
+    message.hidden = false;
+    client.auth.signInWithPassword({ email, password }).then(({ data, error }) => {
+      if (error) throw error;
+      if (!data.session) throw new Error('Supabase did not return an authenticated session.');
+      window.location.replace('dashboard.html');
+    }).catch((error) => {
+      message.textContent = `Sign-in failed: ${error.message}`;
+      message.hidden = false;
+      submitButton.disabled = false;
+    });
   });
 
   // Password toggle

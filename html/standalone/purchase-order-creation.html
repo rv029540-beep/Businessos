@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Purchase Order Creation</title>
+  <script src="../../dist/env-config.bundle.js"></script>
+  <script src="../../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
   <style>
     :root { color-scheme: light; font-family: Arial, sans-serif; color: #172033; background: #f4f6f9; }
     body { margin: 0; } main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
@@ -39,6 +41,7 @@
     </form>
   </main>
   <script>
+    window.APP_STORAGE_READY.then(() => {
     const vouchers = [];
     const list = document.querySelector('#voucherList');
     const voucherInput = document.querySelector('#voucherInput');
@@ -56,6 +59,7 @@
     const totalAmountInput = document.querySelector('#totalAmount');
     document.querySelector('#purchaseOrderForm').addEventListener('submit', event => { event.preventDefault(); const order = { id: crypto.randomUUID(), poNo: poNoInput.value.trim(), poDate: poDateInput.value, supplier: supplierInput.value.trim(), totalAmount: Number(totalAmountInput.value), vouchers: [...vouchers] }; const orders = JSON.parse(localStorage.getItem('purchaseOrders') || '[]'); const existing = orders.findIndex(item => item.poNo === order.poNo); if (existing >= 0) orders[existing] = order; else orders.push(order); localStorage.setItem('purchaseOrders', JSON.stringify(orders)); document.querySelector('#message').textContent = 'Purchase order saved.'; });
     poDateInput.valueAsDate = new Date(); renderVouchers();
+    });
   </script>
 </body>
 </html>

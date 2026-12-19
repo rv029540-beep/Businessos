@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Warehouse Stock | Business OS</title>
+    <script src="../dist/env-config.bundle.js"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
     <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
     <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
@@ -192,7 +194,7 @@
     </dialog>
 
     <script>
-      (() => {
+      window.APP_STORAGE_READY.then(() => {
         'use strict';
         const STORAGE_KEY = 'ims.warehouse-stock.v1';
         const defaults = [
@@ -271,7 +273,7 @@
       $('addStockButton').addEventListener('click',()=>openEditor());$('closeDialog').addEventListener('click',()=>$('stockDialog').close());$('cancelDialog').addEventListener('click',()=>$('stockDialog').close());$('search').addEventListener('input',render);$('statusFilter').addEventListener('change',render);$('clearFilters').addEventListener('click',()=>{$('search').value='';$('statusFilter').value='all';render();});
       $('stockForm').addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;const item={id:$('itemId').value||crypto.randomUUID(),name:$('itemName').value.trim(),sku:$('sku').value.trim().toUpperCase(),location:$('location').value.trim(),quantity:Number($('quantity').value),reorderLevel:Number($('reorderLevel').value),unitValue:Number($('unitValue').value)};if(stock.some(entry=>entry.sku===item.sku&&entry.id!==item.id)){$('formNotice').textContent='SKU must be unique.';return;}const index=stock.findIndex(entry=>entry.id===item.id);if(index>=0)stock[index]=item;else stock.push(item);persist();$('stockDialog').close();render();});
       $('deleteItem').addEventListener('click',()=>{const id=$('itemId').value;if(id&&confirm('Delete this stock item?')){stock=stock.filter(item=>item.id!==id);persist();$('stockDialog').close();render();}});render();
-    })();
+    });
   </script>
 </body>
 </html>

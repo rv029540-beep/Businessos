@@ -14,11 +14,11 @@
             <div class="erp-card-header">
                 <div>
                     <h1>Data Backup &amp; Restore</h1>
-                    <p>Download a private copy of this browser's Business OS data, or restore a backup on another app URL.</p>
+                    <p>Download a private copy of your Business OS data, or restore a backup on another app URL.</p>
                 </a>
             </a>
             <div class="erp-card-body">
-                <p><strong>Important:</strong> This page only reads or writes this browser's local storage. It does not upload your backup file anywhere. Keep the downloaded file private.</p>
+                <p><strong>Important:</strong> Downloaded backups stay in this browser. Restoring a backup writes its records to your organization's database. Keep the downloaded file private.</p>
                 <p id="backupSummary" role="status" aria-live="polite">Checking browser data...</p>
                 <div>
                     <button id="exportBackupBtn" class="btn-primary" type="button">Download backup</button>
@@ -31,6 +31,8 @@
             </a>
         </section>
     </main>
-    <script src="../js/data-backup.js?v=github-pages-local-only"></script>
+    <script src="../dist/env-config.bundle.js"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
+    <script src="../js/data-backup.js?v=20261218-supabase-auth"></script>
 </body>
 </html>

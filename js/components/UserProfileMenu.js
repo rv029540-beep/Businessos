@@ -332,7 +332,14 @@ class UserProfileMenu {
     
     confirmLogout() {
         if (confirm('Are you sure you want to sign out?')) {
-            this.onLogout();
+            if (window.APP_STORAGE?.signOut) {
+                window.APP_STORAGE.signOut().catch((error) => {
+                    console.error('Sign-out failed:', error);
+                    alert(`Sign-out failed: ${error.message}`);
+                });
+            } else {
+                this.onLogout();
+            }
         }
     }
     

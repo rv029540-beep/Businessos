@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { after, before, test } = require('node:test');
 const vercelLoginHandler = require('../api/auth/login');
+const getMissingVariables = require('../scripts/validate-env');
 const app = require('../server');
 
 let server;
@@ -89,4 +90,11 @@ test('Vercel login function rejects missing credentials', async () => {
   assert.deepEqual(response.body, {
     error: 'Enter a valid email address and password.'
   });
+});
+
+test('build accepts the Supabase environment variable names set in Vercel', () => {
+  assert.deepEqual(getMissingVariables({
+    NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example'
+  }), []);
 });

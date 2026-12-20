@@ -36,9 +36,18 @@ window.addEventListener('DOMContentLoaded', function () {
     submitButton.disabled = true;
     message.textContent = 'Signing in…';
     message.hidden = false;
-    client.auth.signInWithPassword({ email, password }).then(({ data, error }) => {
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    }).then(async (response) => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Sign-in failed.');
+      if (!result.session?.access_token || !result.session?.refresh_token) {
+        throw new Error('The server did not return a valid sign-in session.');
+      }
+      const { error } = await client.auth.setSession(result.session);
       if (error) throw error;
-      if (!data.session) throw new Error('Supabase did not return an authenticated session.');
       window.location.replace('dashboard.html');
     }).catch((error) => {
       message.textContent = `Sign-in failed: ${error.message}`;

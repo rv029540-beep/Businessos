@@ -1,9 +1,27 @@
 const assert = require('node:assert/strict');
 const { after, before, test } = require('node:test');
+const vercelLoginHandler = require('../api/auth/login');
 const app = require('../server');
 
 let server;
 let baseUrl;
+
+function createResponseRecorder() {
+  return {
+    headers: {},
+    setHeader(name, value) {
+      this.headers[name] = value;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    }
+  };
+}
 
 before(async () => {
   server = app.listen(0);
@@ -21,6 +39,12 @@ test('health endpoint reports the server is ready', async () => {
   const response = await fetch(`${baseUrl}/api/health`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: 'ok' });
+});
+
+test('root redirects to the Business OS login page', async () => {
+  const response = await fetch(`${baseUrl}/`, { redirect: 'manual' });
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), '/login.html');
 });
 
 test('login endpoint rejects missing credentials without contacting Supabase', async () => {
@@ -46,5 +70,23 @@ test('login endpoint reports malformed JSON as a client error', async () => {
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), {
     error: 'Request body must be valid JSON.'
+  });
+});
+
+test('Vercel login function only accepts POST requests', async () => {
+  const response = createResponseRecorder();
+  await vercelLoginHandler({ method: 'GET' }, response);
+
+  assert.equal(response.statusCode, 405);
+  assert.equal(response.headers.Allow, 'POST');
+});
+
+test('Vercel login function rejects missing credentials', async () => {
+  const response = createResponseRecorder();
+  await vercelLoginHandler({ method: 'POST', body: {} }, response);
+
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual(response.body, {
+    error: 'Enter a valid email address and password.'
   });
 });

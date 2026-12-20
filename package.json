@@ -5,8 +5,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "npm run build && node --watch server.js",
-    "dev:webpack": "webpack serve --mode development --open",
-    "build": "webpack --mode production",
+    "dev:webpack": "webpack serve --mode development --port 8081 --no-open",
+    "prebuild": "node scripts/validate-env.js",
+    "build": "webpack --mode production && node scripts/copy-static.js",
     "start": "npm run build && node server.js",
     "test": "node --test"
   },
@@ -20,7 +21,7 @@
     "dotenv-webpack": "^10.0.0",
     "webpack": "^5.89.0",
     "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^5.2.7"
+    "webpack-dev-server": "^6.4.1"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

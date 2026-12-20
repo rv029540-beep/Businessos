@@ -22,9 +22,15 @@ module.exports = {
       { directory: path.join(__dirname, 'js'), publicPath: '/js' },
       { directory: path.join(__dirname, 'images'), publicPath: '/images' },
     ],
-    port: 8080,
+    port: 8081,
     open: true,
     hot: true,
+    proxy: [
+      {
+        context: ['/api'],
+        target: 'http://localhost:8080',
+      },
+    ],
     historyApiFallback: {
       rewrites: [
         { from: /^\/$/, to: '/dashboard.html' },
@@ -47,7 +53,7 @@ module.exports = {
     ]
   },
   plugins: [
-    new Dotenv(),
+    new Dotenv({ systemvars: true, silent: true }),
   ],
   resolve: {
     extensions: ['.js']

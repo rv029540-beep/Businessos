@@ -3,7 +3,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
-const { createClient } = require('@supabase/supabase-js');
+const { signIn } = require('./lib/auth');
 
 const app = express();
 const root = __dirname;
@@ -31,32 +31,12 @@ app.post('/api/auth/login', authRateLimit, async (req, res, next) => {
       return res.status(400).json({ error: 'Enter a valid email address and password.' });
     }
 
-    const url = process.env.SUPABASE_URL;
-    const anonKey = process.env.SUPABASE_ANON_KEY;
-    if (!url || !anonKey || url.includes('your-project-ref') || anonKey.includes('your-anon-key')) {
-      return res.status(503).json({ error: 'Authentication is not configured on the server.' });
-    }
-
-    const supabase = createClient(url, anonKey, {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-        detectSessionInUrl: false
-      }
-    });
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-    if (error || !data.session) {
-      return res.status(401).json({ error: 'Email or password is incorrect.' });
-    }
-
-    return res.json({
-      session: {
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token
-      }
-    });
+    const session = await signIn(email, password);
+    return res.json({ session });
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ error: error.message });
+    }
     return next(error);
   }
 });
@@ -65,7 +45,7 @@ app.use('/css', express.static(path.join(root, 'css')));
 app.use('/js', express.static(path.join(root, 'js')));
 app.use('/dist', express.static(path.join(root, 'dist')));
 app.use('/images', express.static(path.join(root, 'images')));
-app.use(express.static(path.join(root, 'html')));
+app.use(express.static(path.join(root, 'html'), { index: false }));
 
 app.get('/', (req, res) => {
   res.redirect('/login.html');

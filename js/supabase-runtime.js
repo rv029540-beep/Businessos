@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const isLocalDesignPreview = window.location.pathname === '/purchase-indent.html' &&
+const isLocalDesignPreview = ['/purchase-indent.html', '/voucher-create.html'].includes(window.location.pathname) &&
   ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname) &&
   new URLSearchParams(window.location.search).get('preview') === '1';
 

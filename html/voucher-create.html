@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
     <link rel="stylesheet" href="../css/layout-repair.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="../css/material-issue-form.css?v=20261221-reference-layout" />
 </head>
 <body class="erp-page">
     <aside class="erp-sidebar" id="erpSidebar">
@@ -49,63 +50,79 @@
         </header>
 
         <main class="erp-content">
-            <div>
-                <div>
+            <div class="workflow-page-heading issue-voucher-page-heading">
+                <div class="workflow-heading-copy">
                     <h1>Material Issue Slip</h1>
                     <p>Create a voucher to issue materials from inventory.</p>
                 </div>
-                <div>
-                    <button id="newVoucherBtn" class="btn-primary" type="button"><i class="fa-solid fa-plus"></i> New Issue Slip</button>
-                    <a href="material-issue-list.html" class="btn-secondary">
-                        <i class="fa-solid fa-list"></i> View Vouchers
-                    </a>
-                </div>
+                <a id="returnToIssueList" class="btn-secondary" href="material-issue-list.html">
+                    <i class="fa-solid fa-list" aria-hidden="true"></i> View Vouchers
+                </a>
             </div>
 
-            <section class="erp-card">
+            <section class="erp-card issue-voucher-card">
                 <div class="erp-card-header">
                     <h2>Issue Voucher Details</h2>
-                    <div>
+                    <div class="issue-voucher-actions">
+                        <button id="newVoucherBtn" class="btn-secondary" type="button">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> New Issue Slip
+                        </button>
                         <button id="saveVoucherBtn" class="btn-primary" type="button">Save Issue Voucher</button>
-                    </a>
-                </a>
+                    </div>
+                </div>
                 <div class="erp-card-body">
-                    <div class="erp-form-grid">
-                        <div class="erp-field">
+                    <div class="issue-voucher-fields">
+                        <div class="erp-field issue-voucher-field--required">
                             <label for="docNo">Document No.</label>
-                            <input id="docNo" type="text" readonly />
-                        </a>
-                        <div class="erp-field">
+                            <input id="docNo" type="text" readonly aria-required="true" />
+                        </div>
+                        <div class="erp-field issue-voucher-field--required">
                             <label for="voucherDate">Date</label>
-                            <input id="voucherDate" type="date" />
-                        </a>
-                        <div class="erp-field">
+                            <input id="voucherDate" type="date" aria-required="true" />
+                        </div>
+                        <div class="erp-field issue-voucher-field--required">
                             <label for="warehouse">Warehouse</label>
-                            <select id="warehouse"></select>
-                        </a>
+                            <select id="warehouse" aria-required="true"></select>
+                        </div>
                         <div class="erp-field">
                             <label for="department">Department</label>
-                            <select id="department">
-                                <option>MEP</option>
-                                <option>Civil</option>
-                                <option>Housekeeping</option>
-                            </select>
-                        </a>
-                        <div class="erp-field">
+                            <select id="department"></select>
+                        </div>
+                        <div class="erp-field issue-voucher-field--required">
                             <label for="location">Location</label>
-                            <select id="location">
+                            <select id="location" aria-required="true">
+                                <option value="">Select location</option>
+                                <option>Umbrella Facility Management Services Pvt Ltd</option>
                                 <option>Site A</option>
                                 <option>Site B</option>
                             </select>
-                        </a>
+                        </div>
+                        <div class="erp-field issue-voucher-narration">
+                            <label for="narration">Narration</label>
+                            <textarea id="narration" rows="5" placeholder="Enter description..."></textarea>
+                        </div>
                         <div class="erp-field">
                             <label for="requestedBy">Requested By</label>
                             <select id="requestedBy"></select>
-                        </a>
+                        </div>
                         <div class="erp-field">
-                            <label for="narration">Narration / Purpose</label>
-                            <textarea id="narration" rows="2" placeholder="Enter purpose of request..."></textarea>
-                        </a>
+                            <label for="requestedBlock">Requested Block</label>
+                            <select id="requestedBlock">
+                                <option value="">Select block</option>
+                            </select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="receivingBlock">Receiving Block</label>
+                            <select id="receivingBlock">
+                                <option value="">Select block</option>
+                            </select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="toDepartment">To Department</label>
+                            <select id="toDepartment">
+                                <option value="">Select department</option>
+                            </select>
+                        </div>
                         <div class="erp-field">
                             <label for="requestType">Request Type</label>
                             <select id="requestType">
@@ -115,48 +132,51 @@
                                 <option>Housekeeping</option>
                                 <option>Security</option>
                             </select>
-                        </a>
-                    </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                    <div class="erp-card">
-                        <div class="erp-card-header">
-                            <h2><i class="fa-solid fa-list"></i> Requested Items</h2>
-                        </a>
-                        <div class="erp-table-container">
-                            <table class="erp-table">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Brand</th>
-                                        <th>Item</th>
-                                        <th>Description</th>
-                                        <th>Unit</th>
-                                        <th>Quantity</th>
-                                        <th>Current Stock</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="voucherItemsBody">
-                                    <!-- Injected by voucher-create.js -->
-                                </tbody>
-                            </table>
-                        </a>
-                        <div>
-                            <button id="addItemBtn" class="btn-secondary" type="button"><i class="fa-solid fa-plus"></i> Add Item</button>
-                            <button id="deleteItemBtn" class="btn-secondary" type="button"><i class="fa-solid fa-trash"></i> Delete</button>
-                        </a>
-                    </a>
-                    <p id="voucherStatus"></p>
-                </a>
+            <section class="erp-card issue-items-card">
+                <div class="erp-card-header">
+                    <h2><i class="fa-solid fa-list" aria-hidden="true"></i> Requested Items</h2>
+                    <div class="issue-voucher-actions">
+                        <button id="addItemBtn" class="btn-secondary" type="button">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> Add Item
+                        </button>
+                        <button id="deleteItemBtn" class="btn-secondary" type="button">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> Delete Last Item
+                        </button>
+                    </div>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Brand</th>
+                                    <th>Item</th>
+                                    <th>Description</th>
+                                    <th>Unit</th>
+                                    <th>Quantity</th>
+                                    <th>Current Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody id="voucherItemsBody"></tbody>
+                        </table>
+                        <datalist id="materialRequisitionItemOptions"></datalist>
+                    </div>
+                    <p id="voucherStatus" class="ims-message" role="status"></p>
+                </div>
             </section>
         </main>
-    </a>
     <script src="../dist/env-config.bundle.js"></script>
-    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261221-local-design-preview"></script>
     <script src="../js/ims-store.js"></script>
     <script src="../js/searchText.js"></script>
     <script src="../js/header-user.js?v=session-authenticated-state"></script>
-    <script src="../js/voucher-create.js?v=20261102-saved-voucher-sequence"></script>
-    <script src="../js/voucher-toolbar.js?v=20261102-filter-fields"></script>
+    <script src="../js/voucher-create.js?v=20261221-material-issue-layout"></script>
+    <script src="../js/voucher-toolbar.js?v=20261221-material-issue-layout"></script>
 </body>
 </html>

@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.BUSINESSOS_PREVIEW_MODE) return;
+
   const listBodies = [
     'inventoryTableBody', 'authorizeTableBody', 'issueAllBody', 'issuePendingBody',
     'piListBody', 'rfqAllBody', 'pendingPiBody', 'qrAllBody', 'pendingRfqBody',

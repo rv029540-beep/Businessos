@@ -5,6 +5,16 @@ document.addEventListener('DOMContentLoaded', function () {
   const requestedByField = document.getElementById('requestedBy');
   if (!docNoField || !dateField || !itemsBody || !requestedByField) return;
 
+  const isDesignPreview = window.BUSINESSOS_PREVIEW_MODE === true;
+  if (isDesignPreview) {
+    IMS.setEmployeeOptions = (select) => {
+      select.replaceChildren(new Option('Select employee / requested by', ''));
+    };
+    IMS.departmentMaster = () => ['MEP', 'Civil', 'Housekeeping'];
+    IMS.warehouseMaster = () => ['Umbrella', 'Main Warehouse', 'Central Store'];
+    IMS.items = () => [];
+  }
+
   IMS.setEmployeeOptions(requestedByField);
   const departmentOptions = IMS.departmentMaster();
   const warehouseOptions = IMS.warehouseMaster();
@@ -13,13 +23,16 @@ document.addEventListener('DOMContentLoaded', function () {
     `<option value="${IMS.esc(warehouse)}">${IMS.esc(warehouse)}</option>`
   ).join('')}`;
   function renderDepartmentOptions() {
-    const departmentSelect = document.getElementById('department');
-    const selectedDepartment = departmentSelect.value;
-    const options = departmentOptions.map((department) =>
-      `<option value="${IMS.esc(department)}">${IMS.esc(department)}</option>`
-    ).join('');
-    departmentSelect.innerHTML = options;
-    if (departmentOptions.includes(selectedDepartment)) departmentSelect.value = selectedDepartment;
+    ['department', 'toDepartment'].forEach((id) => {
+      const departmentSelect = document.getElementById(id);
+      if (!departmentSelect) return;
+      const selectedDepartment = departmentSelect.value;
+      const options = departmentOptions.map((department) =>
+        `<option value="${IMS.esc(department)}">${IMS.esc(department)}</option>`
+      ).join('');
+      departmentSelect.innerHTML = `<option value="">Select department</option>${options}`;
+      if (departmentOptions.includes(selectedDepartment)) departmentSelect.value = selectedDepartment;
+    });
   }
   renderDepartmentOptions();
 
@@ -28,6 +41,11 @@ document.addEventListener('DOMContentLoaded', function () {
   const returnLink = document.getElementById('returnToIssueList');
   const previousButton = document.getElementById('previousVoucherBtn');
   const nextButton = document.getElementById('nextVoucherBtn');
+  if (isDesignPreview && saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = 'Preview Only';
+    saveButton.title = 'Saving is disabled in design preview.';
+  }
   const pageParams = new URLSearchParams(window.location.search);
   const requestedDocNo = pageParams.get('docNo');
   const returnTo = pageParams.get('returnTo') === 'pending' ? 'pending' : 'all';
@@ -62,6 +80,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function readVouchers() {
+    if (isDesignPreview) return [];
     const stored = JSON.parse(localStorage.getItem(vouchersKey) || '[]');
     if (!Array.isArray(stored)) throw new Error('Saved voucher data is invalid.');
     if (!stored.every((voucher) => voucher && typeof voucher === 'object' && !Array.isArray(voucher))) {
@@ -181,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
     currentDocNo = createDocumentNumber();
     docNoField.value = currentDocNo;
     dateField.value = localDateString();
-    ['warehouse', 'department', 'location', 'requestType'].forEach((id) => {
+    ['warehouse', 'department', 'location', 'requestedBlock', 'receivingBlock', 'toDepartment', 'requestType'].forEach((id) => {
       const field = document.getElementById(id);
       if (field) field.selectedIndex = 0;
     });
@@ -200,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function () {
     docNoField.value = voucher.docNo;
     dateField.value = voucher.date || localDateString();
     IMS.setEmployeeOptions(requestedByField, voucher.requestedBy || voucher.authorizedPerson || '');
-    ['warehouse', 'department', 'location', 'narration', 'requestType']
+    ['warehouse', 'department', 'location', 'narration', 'requestType', 'requestedBlock', 'receivingBlock', 'toDepartment']
       .forEach((id) => {
         const field = document.getElementById(id);
         if (field && voucher[id] !== undefined) field.value = voucher[id];
@@ -229,6 +248,9 @@ document.addEventListener('DOMContentLoaded', function () {
       warehouse: document.getElementById('warehouse').value,
       department: document.getElementById('department').value,
       location: document.getElementById('location').value,
+      requestedBlock: document.getElementById('requestedBlock').value,
+      receivingBlock: document.getElementById('receivingBlock').value,
+      toDepartment: document.getElementById('toDepartment').value,
       requestedBy: requestedByField.value.trim(),
       narration: document.getElementById('narration').value.trim(),
       requestType: document.getElementById('requestType').value,
@@ -268,6 +290,10 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function saveVoucher() {
+    if (isDesignPreview) {
+      setStatus('This design preview is read-only. Voucher saving is disabled.');
+      return;
+    }
     if (isSaving) return;
     const formData = collectVoucherData();
     if (!formData) return;

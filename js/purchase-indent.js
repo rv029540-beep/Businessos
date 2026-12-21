@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     console.log('Purchase Indent: DOMContentLoaded fired');
-    const requiredIds = ['piListView', 'piFormView', 'piNewBtn', 'piListBody', 'piCount', 'piVoucherNo', 'piDate', 'piLinesBody', 'piSaveBtn', 'piCancelBtn', 'piMessage', 'piAddRowBtn'];
+    const requiredIds = ['piListView', 'piFormView', 'piNewBtn', 'piListBody', 'piCount', 'piVoucherNo', 'piDate', 'piLinesBody', 'piItemOptions', 'piSaveBtn', 'piCancelBtn', 'piMessage', 'piAddRowBtn'];
     const elements = {};
     requiredIds.forEach((id) => {
         elements[id] = document.getElementById(id);
@@ -15,8 +15,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const esc = IMS.esc;
     const baseRowCount = 3;
     let editingPiId = null;
+    let itemCache = null;
     const requestedByField = document.getElementById('piRequestedBy');
     IMS.setEmployeeOptions(requestedByField);
+
+    function getItems() {
+        if (itemCache === null) itemCache = IMS.items();
+        return itemCache;
+    }
 
     function message(text, error) {
         elements.piMessage.textContent = text;
@@ -50,7 +56,6 @@ document.addEventListener('DOMContentLoaded', function () {
             <td style="text-align:center">${index + 1}</td>
             <td>
                 <input data-line-item type="text" list="piItemOptions" placeholder="Search Item..." autocomplete="off" style="width:100%; border:none; background:transparent; outline:none;">
-                <datalist id="piItemOptions">${IMS.items().map(i => `<option value="${esc(i.name)}">`).join('')}</datalist>
             </td>
             <td data-line-unit style="text-align:center">—</td>
             <td><input data-line-qty type="number" min="0.01" step="any" placeholder="0.00" style="width:100%; border:none; background:transparent; outline:none; text-align:right;"></td>
@@ -59,6 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderRows(count = baseRowCount) {
+        elements.piItemOptions.replaceChildren();
         elements.piLinesBody.innerHTML = Array.from({ length: count }, (_, index) => renderEmptyRow(index)).join('');
         updateRowNumbers();
     }
@@ -72,7 +78,13 @@ document.addEventListener('DOMContentLoaded', function () {
     function fillItemDetails(row) {
         const input = row.querySelector('[data-line-item]');
         const val = input.value.trim().toLowerCase();
-        const item = IMS.items().find(i => i.name.toLowerCase() === val || i.code.toLowerCase() === val);
+        if (!val) {
+            row.dataset.itemCode = '';
+            row.querySelector('[data-line-unit]').textContent = '—';
+            row.querySelector('[data-line-stock]').textContent = '0';
+            return;
+        }
+        const item = getItems().find(i => i.name.toLowerCase() === val || i.code.toLowerCase() === val);
         
         if (item) {
             input.value = item.name;
@@ -90,6 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function openForm(piId = null) {
         console.log('Purchase Indent: openForm called with piId:', piId);
         editingPiId = piId;
+        itemCache = null;
         document.getElementById('piFormTitle').textContent = piId ? 'Edit Purchase Indent' : 'Create Purchase Indent';
         elements.piDate.value = IMS.todayISO();
         elements.piVoucherNo.value = IMS.peekNo('PIU', elements.piDate.value);
@@ -112,7 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     input.value = line.name;
                     row.dataset.itemCode = line.code;
                     row.querySelector('[data-line-unit]').textContent = line.unit;
-                    const master = IMS.items().find(item => item.code === line.code);
+                    const master = getItems().find(item => item.code === line.code);
                     row.querySelector('[data-line-stock]').textContent = String(master?.stock ?? line.stock);
                     row.querySelector('[data-line-qty]').value = line.qty;
                 });
@@ -127,6 +140,21 @@ document.addEventListener('DOMContentLoaded', function () {
         elements.piFormView.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
 
+    function updateItemOptions(query) {
+        const normalizedQuery = query.trim().toLowerCase();
+        if (!normalizedQuery) {
+            elements.piItemOptions.replaceChildren();
+            return;
+        }
+        const matchingItems = getItems()
+            .filter((item) => item.name.toLowerCase().includes(normalizedQuery) ||
+                item.code.toLowerCase().includes(normalizedQuery))
+            .slice(0, 50);
+        elements.piItemOptions.innerHTML = matchingItems
+            .map((item) => `<option value="${esc(item.name)}">`)
+            .join('');
+    }
+
     function saveIndent() {
         const lines = [];
         const rows = [...elements.piLinesBody.querySelectorAll('tr')];
@@ -136,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const qty = parseFloat(row.querySelector('[data-line-qty]').value);
             if (!itemCode || isNaN(qty) || qty <= 0) continue;
             
-            const item = IMS.items().find(i => i.code === itemCode);
+            const item = getItems().find(i => i.code === itemCode);
             if (!item) continue;
             lines.push({
                 code: itemCode,
@@ -204,6 +232,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     elements.piLinesBody.addEventListener('input', (e) => {
         if (e.target.matches('[data-line-item]')) {
+            updateItemOptions(e.target.value);
             fillItemDetails(e.target.closest('tr'));
         }
     });

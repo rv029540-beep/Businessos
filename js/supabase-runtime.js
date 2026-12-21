@@ -68,6 +68,8 @@ if (/\/login\.html$/.test(window.location.pathname)) {
   function setStatus(state, message) {
     status.dataset.state = state;
     statusText.textContent = message;
+    statusText.hidden = state === 'connected';
+    status.style.display = state === 'connected' && !status.querySelector('select') ? 'none' : 'flex';
     status.style.color = state === 'connected' ? '#176b36' : state === 'error' || state === 'warning' ? '#8a1c1c' : '#475569';
     status.style.borderColor = state === 'connected' ? '#b7dfc3' : state === 'error' || state === 'warning' ? '#e2a8a8' : '#d5dce3';
   }
@@ -287,6 +289,7 @@ if (/\/login\.html$/.test(window.location.pathname)) {
         }
       });
       status.append(organizationSelect);
+      status.style.display = 'flex';
     }
     queuedBeforeAuth.forEach((value, key) => {
       if (value === null) removeKey(key);

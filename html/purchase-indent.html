@@ -54,6 +54,9 @@
                     <h1>Purchase Indent</h1>
                     <p>Create and manage material procurement requests.</p>
                     <div class="workflow-heading-actions">
+                        <button id="piNewBtn" class="btn-primary" type="button">
+                            <i class="fa-solid fa-plus"></i> Create Indent
+                        </button>
                     </div>
                 </div>
             </div>
@@ -167,6 +170,7 @@
                                     </tbody>
                                 </table>
                             </div>
+                            <datalist id="piItemOptions"></datalist>
                             <div>
                                 <button id="piAddRowBtn" class="btn-secondary btn-sm">
                                     <i class="fa-solid fa-plus"></i> Add Item
@@ -185,7 +189,7 @@
     <script src="../js/ims-store.js"></script>
     <script src="../js/searchText.js"></script>
     <script src="../js/header-user.js?v=session-authenticated-state"></script>
-    <script src="../js/purchase-indent.js?v=20261107-open-new-indent"></script>
+    <script src="../js/purchase-indent.js?v=20261220-lazy-item-options"></script>
     <script src="../js/workflow-overview.js?v=20261101-overview-cards"></script>
     <script src="../js/voucher-toolbar.js?v=20261102-filter-fields"></script>
 </body>

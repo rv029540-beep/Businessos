@@ -1,8 +1,18 @@
 document.addEventListener('DOMContentLoaded', function () {
+  const pageParams = new URLSearchParams(window.location.search);
+  const mode = pageParams.get('mode') || '';
+
+  // "New Material Issue Slip" from material-issue-list.html opens the voucher list
+  if (mode === 'issue') {
+    window.location.href = 'material-issue-list.html?view=all';
+    return;
+  }
+
   const docNoField = document.getElementById('docNo');
   const dateField = document.getElementById('voucherDate');
   const itemsBody = document.getElementById('voucherItemsBody');
   const requestedByField = document.getElementById('requestedBy');
+
   if (!docNoField || !dateField || !itemsBody || !requestedByField) return;
 
   const isDesignPreview = window.BUSINESSOS_PREVIEW_MODE === true;
@@ -46,7 +56,6 @@ document.addEventListener('DOMContentLoaded', function () {
     saveButton.textContent = 'Preview Only';
     saveButton.title = 'Saving is disabled in design preview.';
   }
-  const pageParams = new URLSearchParams(window.location.search);
   const requestedDocNo = pageParams.get('docNo');
   const returnTo = pageParams.get('returnTo') === 'pending' ? 'pending' : 'all';
   let currentDocNo = '';

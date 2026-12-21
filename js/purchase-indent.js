@@ -37,10 +37,16 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderList(filter = '') {
-        const vouchers = IMS.piAll().slice().reverse();
-        const filtered = vouchers.filter(pi => 
-            pi.no.toLowerCase().includes(filter.toLowerCase()) || 
-            (pi.requestedBy || '').toLowerCase().includes(filter.toLowerCase())
+        let vouchers = [];
+        try {
+            vouchers = IMS.piAll().slice().reverse();
+        } catch (error) {
+            console.error('Purchase Indent: could not read saved indents.', error);
+            message('Saved indent data is invalid. Restore or clear the damaged data before continuing.', true);
+        }
+        const filtered = vouchers.filter(pi =>
+            String(pi?.no || '').toLowerCase().includes(filter.toLowerCase()) ||
+            String(pi?.requestedBy || '').toLowerCase().includes(filter.toLowerCase())
         );
 
         elements.piListBody.innerHTML = filtered.length ? filtered.map((pi, index) => `
@@ -108,44 +114,64 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function openForm(piId = null) {
         console.log('Purchase Indent: openForm called with piId:', piId);
-        editingPiId = piId;
-        itemCache = null;
-        message('', false);
-        document.getElementById('piFormTitle').textContent = piId ? 'Edit Purchase Indent' : 'Create Purchase Indent';
-        elements.piDate.value = IMS.todayISO();
-        elements.piVoucherNo.value = IMS.peekNo('PIU', elements.piDate.value);
-        document.getElementById('piLocation').value = 'Office';
-        document.getElementById('piNarration').value = '';
-        
-        if (piId) {
-            const pi = IMS.piAll().find(p => String(p.id) === String(piId));
-            if (pi) {
-                elements.piDate.value = pi.date;
-                elements.piVoucherNo.value = pi.no;
-                document.getElementById('piLocation').value = pi.location || 'Office';
-                document.getElementById('piNarration').value = pi.narration || '';
-                IMS.setEmployeeOptions(requestedByField, pi.requestedBy);
-                
-                renderRows(Math.max(baseRowCount, pi.lines.length));
-                pi.lines.forEach((line, i) => {
-                    const row = elements.piLinesBody.rows[i];
-                    const input = row.querySelector('[data-line-item]');
-                    input.value = line.name;
-                    row.dataset.itemCode = line.code;
-                    row.querySelector('[data-line-unit]').textContent = line.unit;
-                    const master = getItems().find(item => item.code === line.code);
-                    row.querySelector('[data-line-stock]').textContent = String(master?.stock ?? line.stock);
-                    row.querySelector('[data-line-qty]').value = line.qty;
-                });
+        elements.piListView.hidden = true;
+        elements.piFormView.hidden = false;
+        try {
+            editingPiId = piId;
+            itemCache = null;
+            message('', false);
+            document.getElementById('piFormTitle').textContent = piId ? 'Edit Purchase Indent' : 'Create Purchase Indent';
+            elements.piDate.value = IMS.todayISO();
+            try {
+                elements.piVoucherNo.value = piId
+                    ? ''
+                    : IMS.peekNo('PIU', elements.piDate.value);
+            } catch (error) {
+                console.error('Purchase Indent: could not calculate document number.', error);
+                const stamp = Date.now().toString().slice(-5);
+                elements.piVoucherNo.value = `PIU/NEW/${stamp}`;
+                message('Document counter could not be read. The document number will be regenerated on save.', true);
             }
-        } else {
+            document.getElementById('piLocation').value = 'Office';
+            document.getElementById('piNarration').value = '';
+
+            if (piId) {
+                const pi = IMS.piAll().find(p => String(p.id) === String(piId));
+                if (pi) {
+                    elements.piDate.value = pi.date;
+                    elements.piVoucherNo.value = pi.no;
+                    document.getElementById('piLocation').value = pi.location || 'Office';
+                    document.getElementById('piNarration').value = pi.narration || '';
+                    IMS.setEmployeeOptions(requestedByField, pi.requestedBy);
+
+                    renderRows(Math.max(baseRowCount, (pi.lines || []).length));
+                    (pi.lines || []).forEach((line, i) => {
+                        const row = elements.piLinesBody.rows[i];
+                        const input = row.querySelector('[data-line-item]');
+                        input.value = line.name;
+                        row.dataset.itemCode = line.code;
+                        row.querySelector('[data-line-unit]').textContent = line.unit;
+                        const master = getItems().find(item => item.code === line.code);
+                        row.querySelector('[data-line-stock]').textContent = String(master?.stock ?? line.stock);
+                        row.querySelector('[data-line-qty]').value = line.qty;
+                    });
+                } else {
+                    throw new Error('The selected indent could not be found.');
+                }
+            } else {
+                IMS.setEmployeeOptions(requestedByField, '');
+                renderRows();
+            }
+        } catch (error) {
+            console.error('Purchase Indent: could not open the form.', error);
+            message(`Could not open the indent: ${error?.message || 'Unknown error'}`, true);
             IMS.setEmployeeOptions(requestedByField, '');
             renderRows();
         }
 
-        elements.piListView.hidden = true;
-        elements.piFormView.hidden = false;
-        elements.piFormView.scrollIntoView({ behavior: 'instant', block: 'start' });
+        window.requestAnimationFrame(() => {
+            elements.piFormView.scrollIntoView({ behavior: 'auto', block: 'start' });
+        });
     }
 
     function updateItemOptions(query) {
@@ -233,7 +259,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Listeners
     console.log('Purchase Indent: Adding click listener to piNewBtn');
-    elements.piNewBtn.classList.add('active');
     elements.piNewBtn.addEventListener('click', () => {
         console.log('Purchase Indent: piNewBtn clicked');
         openForm();

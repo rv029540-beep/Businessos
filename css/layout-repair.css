@@ -79,6 +79,176 @@
   grid-auto-columns: minmax(100px, 1fr);
 }
 
+/* Shared voucher filter modal */
+.erp-page #piNewBtn {
+  border: 1px solid #2d6ca8;
+  background: #2d6ca8;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(45, 108, 168, 0.16);
+}
+
+.erp-page #piNewBtn:hover,
+.erp-page #piNewBtn:focus-visible {
+  border-color: #245b91;
+  background: #245b91;
+  color: #ffffff;
+}
+
+.erp-page #piNewBtn:active {
+  border-color: #1e507e;
+  background: #1e507e;
+  color: #ffffff;
+}
+
+.erp-page .shared-voucher-filter-panel.filter-modal,
+.erp-page .filter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.erp-page .shared-voucher-filter-panel.filter-modal[hidden],
+.erp-page .filter-modal[hidden] {
+  display: none;
+}
+
+.erp-page .shared-voucher-filter-panel .filter-dialog,
+.erp-page .filter-modal .filter-dialog {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+}
+
+.erp-page .filter-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 28px 16px;
+}
+
+.erp-page .filter-title {
+  color: #1e293b;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.erp-page .filter-subtitle {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.erp-page .filter-close-btn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #475569;
+  cursor: pointer;
+}
+
+.erp-page .filter-close-btn:hover {
+  border-color: #cbd5e1;
+  background: #eef2f7;
+  color: #1e293b;
+}
+
+.erp-page .filter-divider {
+  height: 1px;
+  margin: 0 28px;
+  background: #e9edf3;
+}
+
+.erp-page .filter-dialog-body {
+  display: grid;
+  gap: 18px;
+  padding: 22px 28px 28px;
+}
+
+.erp-page .filter-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.erp-page .filter-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.erp-page .filter-field input,
+.erp-page .filter-field select {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+  border: 1px solid #d7dee8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  padding: 0 12px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.erp-page .filter-field input:focus,
+.erp-page .filter-field select:focus {
+  border-color: #7aa7de;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.erp-page .filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  max-width: none;
+  gap: 10px;
+  margin-top: 4px;
+  overflow: visible;
+}
+
+.erp-page .filter-actions .page-btn {
+  min-width: 112px;
+  border: 1px solid #d7dee8;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+}
+
+.erp-page .filter-actions [data-shared-filter-apply] {
+  border-color: #2d6ca8;
+  background: #2d6ca8;
+  color: #ffffff;
+}
+
+.erp-page .filter-actions .page-btn:hover {
+  filter: brightness(0.97);
+}
+
 .erp-page .workflow-heading-actions:has(> .erp-tabs) {
   display: block;
   width: auto;
@@ -336,6 +506,45 @@ body.erp-page {
 }
 
 @media (max-width: 600px) {
+  .erp-page .shared-voucher-filter-panel.filter-modal,
+  .erp-page .filter-modal {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .erp-page .shared-voucher-filter-panel .filter-dialog,
+  .erp-page .filter-modal .filter-dialog {
+    max-height: calc(100vh - 24px);
+    border-radius: 16px;
+  }
+
+  .erp-page .filter-dialog-header {
+    padding: 18px 18px 14px;
+  }
+
+  .erp-page .filter-divider {
+    margin: 0 18px;
+  }
+
+  .erp-page .filter-dialog-body {
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .erp-page .filter-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .erp-page .filter-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .erp-page .filter-actions .page-btn {
+    width: 100%;
+  }
+
   .erp-page .workflow-heading-copy {
     width: 100%;
     overflow: hidden;

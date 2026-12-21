@@ -25,7 +25,11 @@
 
   function array(key) {
     const value = read(key, []);
-    if (!Array.isArray(value)) throw new TypeError(`Saved ${key} data must be an array.`);
+    if (!Array.isArray(value)) {
+      console.warn(`IMS Store: repairing invalid array data for ${key}.`);
+      localStorage.setItem(key, JSON.stringify([]));
+      return [];
+    }
     return value;
   }
 
@@ -41,9 +45,10 @@
   }
 
   function nextCounter(prefix, dateValue, advance) {
-    const counters = read(KEYS.counters, {});
+    let counters = read(KEYS.counters, {});
     if (!counters || typeof counters !== 'object' || Array.isArray(counters)) {
-      throw new TypeError('Saved voucher counters must be an object.');
+      console.warn('IMS Store: repairing invalid voucher counter data.');
+      counters = {};
     }
     const key = `${prefix}/${financialYear(dateValue)}`;
     const current = Number(counters[key]) || 0;

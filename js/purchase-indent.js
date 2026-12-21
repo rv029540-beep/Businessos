@@ -13,11 +13,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     console.log('Purchase Indent: All required elements found, setting up listeners');
     const esc = IMS.esc;
+    const isDesignPreview = window.BUSINESSOS_PREVIEW_MODE === true;
     const baseRowCount = 3;
     let editingPiId = null;
     let itemCache = null;
     const requestedByField = document.getElementById('piRequestedBy');
     IMS.setEmployeeOptions(requestedByField);
+
+    if (isDesignPreview) {
+        elements.piSaveBtn.disabled = true;
+        elements.piSaveBtn.textContent = 'Preview Only';
+        elements.piSaveBtn.title = 'Voucher saving is disabled in design preview.';
+    }
 
     function getItems() {
         if (itemCache === null) itemCache = IMS.items();
@@ -103,6 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log('Purchase Indent: openForm called with piId:', piId);
         editingPiId = piId;
         itemCache = null;
+        message('', false);
         document.getElementById('piFormTitle').textContent = piId ? 'Edit Purchase Indent' : 'Create Purchase Indent';
         elements.piDate.value = IMS.todayISO();
         elements.piVoucherNo.value = IMS.peekNo('PIU', elements.piDate.value);
@@ -155,7 +163,9 @@ document.addEventListener('DOMContentLoaded', function () {
             .join('');
     }
 
-    function saveIndent() {
+    async function saveIndent() {
+        if (isDesignPreview) return message('Voucher saving is disabled in design preview.', true);
+
         const lines = [];
         const rows = [...elements.piLinesBody.querySelectorAll('tr')];
         
@@ -177,26 +187,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (lines.length === 0) return message('Please add at least one valid item with quantity.', true);
 
-        const isNew = !editingPiId;
-        const data = {
-            id: editingPiId || Date.now(),
-            no: isNew ? IMS.nextNo('PIU', elements.piDate.value) : elements.piVoucherNo.value,
-            date: elements.piDate.value,
-            location: document.getElementById('piLocation').value,
-            requestedBy: requestedByField.value,
-            narration: document.getElementById('piNarration').value,
-            lines: lines,
-            status: 'Pending'
-        };
+        const saveButton = elements.piSaveBtn;
+        const originalLabel = saveButton.textContent;
+        saveButton.disabled = true;
+        saveButton.textContent = 'Creating...';
 
-        const allIndents = IMS.piAll();
-        const existingIndex = allIndents.findIndex(p => String(p.id) === String(data.id));
-        if (existingIndex >= 0) allIndents[existingIndex] = { ...allIndents[existingIndex], ...data };
-        else allIndents.push(data);
-        IMS.piSave(allIndents);
+        try {
+            const isNew = !editingPiId;
+            const data = {
+                id: editingPiId || Date.now(),
+                no: isNew ? IMS.nextNo('PIU', elements.piDate.value) : elements.piVoucherNo.value,
+                date: elements.piDate.value,
+                location: document.getElementById('piLocation').value,
+                requestedBy: requestedByField.value,
+                narration: document.getElementById('piNarration').value,
+                lines,
+                status: 'Pending'
+            };
+            editingPiId = data.id;
+            elements.piVoucherNo.value = data.no;
 
-        message('Purchase Indent saved successfully!', false);
-        setTimeout(closeForm, 1000);
+            const allIndents = IMS.piAll();
+            const existingIndex = allIndents.findIndex(p => String(p.id) === String(data.id));
+            if (existingIndex >= 0) allIndents[existingIndex] = { ...allIndents[existingIndex], ...data };
+            else allIndents.push(data);
+            IMS.piSave(allIndents);
+            await window.APP_STORAGE.flush();
+
+            message(`Indent voucher ${data.no} created successfully.`, false);
+            setTimeout(closeForm, 1000);
+        } catch (error) {
+            console.error('Could not create purchase indent voucher.', error);
+            message(`Could not create voucher: ${error?.message || 'Unknown database error'}. Check the connection and retry.`, true);
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = originalLabel;
+        }
     }
 
     function closeForm() {

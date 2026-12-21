@@ -1,5 +1,29 @@
 import { createClient } from '@supabase/supabase-js';
 
+const isLocalDesignPreview = window.location.pathname === '/purchase-indent.html' &&
+  ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname) &&
+  new URLSearchParams(window.location.search).get('preview') === '1';
+
+window.BUSINESSOS_PREVIEW_MODE = isLocalDesignPreview;
+
+if (isLocalDesignPreview) {
+  window.APP_STORAGE_READY = Promise.resolve();
+  window.APP_STORAGE = {
+    mode: 'preview',
+    organizationId: null,
+    organizationName: 'Design preview',
+    isConnected: false,
+    lastError: null,
+    flush: async () => {},
+    signOut: async () => window.location.replace('/login.html')
+  };
+
+  const notice = document.createElement('div');
+  notice.setAttribute('role', 'status');
+  notice.textContent = 'Design preview only — voucher saving is disabled.';
+  notice.style.cssText = 'margin:0 0 16px;padding:10px 14px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1e40af;font:500 14px/1.4 system-ui,sans-serif;';
+  document.querySelector('.erp-content')?.prepend(notice);
+} else {
 const config = window.ENV_CONFIG;
 const url = config?.SUPABASE_URL;
 const publishableKey = config?.SUPABASE_ANON_KEY;
@@ -412,4 +436,5 @@ if (/\/login\.html$/.test(window.location.pathname)) {
       window.location.replace(new URL('/login.html', window.location.origin).href);
     }
   });
+}
 }

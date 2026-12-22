@@ -48,7 +48,7 @@ app.use('/images', express.static(path.join(root, 'images')));
 app.use(express.static(path.join(root, 'html'), { index: false }));
 
 app.get('/', (req, res) => {
-  res.redirect('/login.html');
+  res.sendFile(path.join(root, 'html', 'index.html'));
 });
 
 app.use((error, req, res, next) => {

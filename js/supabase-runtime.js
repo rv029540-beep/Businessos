@@ -49,7 +49,8 @@ window.SUPABASE_CONFIG = {
   isConfigured: () => true
 };
 
-if (/\/login\.html$/.test(window.location.pathname)) {
+if (/\/login\.html$/.test(window.location.pathname) ||
+    ['/', '/html/index.html'].includes(window.location.pathname)) {
   window.APP_STORAGE_READY = Promise.resolve();
 } else {
   const storage = window.localStorage;

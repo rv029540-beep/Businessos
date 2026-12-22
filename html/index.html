@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Business OS brings purchasing, inventory, material issues, and operational reporting into one connected workspace.">
+    <meta name="theme-color" content="#f8fafc">
+    <title>Business OS | Purchasing and inventory, connected</title>
+    <link rel="stylesheet" href="/css/marketing.css?v=20261222-marketing-type-larger">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="Business OS home">
+            <span class="brand-mark" aria-hidden="true">B.</span>
+            <span class="brand-name">Business OS<small>Operations, in one place</small></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="#modules">Modules</a>
+            <a href="#workflow">How it works</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <button class="button button-dark header-login" type="button" data-show-login aria-controls="signInPanel" aria-expanded="false">Sign in <span aria-hidden="true">↗</span></button>
+    </header>
+
+    <main id="main">
+        <section class="hero page-width">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-dot"></span> Purchasing &amp; inventory management</p>
+                <h1>Keep every purchase and stock movement <em>in view.</em></h1>
+                <p class="hero-description">Business OS connects purchase requests, supplier quotations, orders, receipts, and material issues in one practical workspace for your team.</p>
+                <div class="hero-actions">
+                    <button class="button button-dark" type="button" data-show-login aria-controls="signInPanel" aria-expanded="false">Sign in to your workspace <span aria-hidden="true">↗</span></button>
+                    <a class="text-link" href="#modules">Explore the modules <span aria-hidden="true">↓</span></a>
+                </div>
+                <div class="hero-note">
+                    <span class="note-check" aria-hidden="true">✓</span>
+                    <p>Follow the trail from request to receipt, then see stock and reports together.</p>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div id="flowPanel" aria-label="Illustration of the connected purchase workflow">
+                    <div class="visual-topline"><span>THE PROCUREMENT FLOW</span><span class="visual-index">01 — 04</span></div>
+                    <div class="flow-list">
+                        <div class="flow-item">
+                            <span class="flow-number">01</span>
+                            <span class="flow-icon icon-blue" aria-hidden="true">↗</span>
+                            <span class="flow-label"><strong>Purchase Indent</strong><small>Capture a material request</small></span>
+                            <span class="flow-state">REQUEST</span>
+                        </div>
+                        <div class="flow-connector" aria-hidden="true"></div>
+                        <div class="flow-item">
+                            <span class="flow-number">02</span>
+                            <span class="flow-icon icon-amber" aria-hidden="true">≋</span>
+                            <span class="flow-label"><strong>Quotation</strong><small>Collect and compare offers</small></span>
+                            <span class="flow-state">SOURCE</span>
+                        </div>
+                        <div class="flow-connector" aria-hidden="true"></div>
+                        <div class="flow-item">
+                            <span class="flow-number">03</span>
+                            <span class="flow-icon icon-green" aria-hidden="true">▤</span>
+                            <span class="flow-label"><strong>Purchase Order</strong><small>Track the order and approval</small></span>
+                            <span class="flow-state">ORDER</span>
+                        </div>
+                        <div class="flow-connector" aria-hidden="true"></div>
+                        <div class="flow-item">
+                            <span class="flow-number">04</span>
+                            <span class="flow-icon icon-violet" aria-hidden="true">↓</span>
+                            <span class="flow-label"><strong>Material Receipt</strong><small>Record incoming materials</small></span>
+                            <span class="flow-state">RECEIVE</span>
+                        </div>
+                    </div>
+                    <div class="visual-footer"><span class="footer-line"></span><span>One connected workflow</span><span class="footer-line"></span></div>
+                </div>
+                <section class="sign-in-panel" id="signInPanel" aria-labelledby="signInTitle" hidden>
+                    <div class="sign-in-panel-top">
+                        <p class="eyebrow">BUSINESS OS ACCOUNT</p>
+                        <button class="sign-in-back" type="button" data-show-overview>← Back to website</button>
+                    </div>
+                    <span class="brand-mark inline-login-mark" aria-hidden="true">B.</span>
+                    <h2 id="signInTitle">Welcome Back</h2>
+                    <p class="sign-in-subtitle">Sign in to your Business OS workspace</p>
+                    <form id="loginForm" class="inline-login-form">
+                        <div class="inline-login-field">
+                            <svg class="inline-login-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg>
+                            <input type="email" id="email" name="email" placeholder="Email Address" aria-label="Email Address" autocomplete="username" required>
+                        </div>
+                        <div class="inline-login-field">
+                            <svg class="inline-login-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path><path d="M12 14v3"></path></svg>
+                            <input type="password" id="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+                            <button type="button" class="password-toggle" aria-label="Show password">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </div>
+                        <button class="inline-login-submit" type="submit">Sign In <span aria-hidden="true">→</span></button>
+                        <p id="loginMessage" class="inline-login-message" role="alert" aria-live="polite"></p>
+                    </form>
+                </section>
+            </div>
+        </section>
+
+        <section class="intro-band">
+            <div class="page-width intro-inner">
+                <p>LESS SCATTERED WORK</p>
+                <h2>Bring your day-to-day operations into one clear view.</h2>
+                <span>From purchase planning to warehouse movement and reporting.</span>
+            </div>
+        </section>
+
+        <section class="modules-section page-width" id="modules">
+            <div class="section-heading">
+                <div><p class="eyebrow">THE WORKSPACE</p><h2>Tools for the work behind every order.</h2></div>
+                <p>Move through connected steps, keep records together, and find the operational information you need without hopping between disconnected tools.</p>
+            </div>
+            <div class="module-grid">
+                <article class="module-card">
+                    <span class="module-number">01</span><span class="module-icon icon-blue" aria-hidden="true">↗</span>
+                    <h3>Purchase Indents</h3><p>Record material requirements, quantities, and the reason for each request.</p>
+                </article>
+                <article class="module-card">
+                    <span class="module-number">02</span><span class="module-icon icon-amber" aria-hidden="true">≋</span>
+                    <h3>RFQs &amp; Quotations</h3><p>Request supplier quotations and keep received offers connected to procurement.</p>
+                </article>
+                <article class="module-card">
+                    <span class="module-number">03</span><span class="module-icon icon-green" aria-hidden="true">▤</span>
+                    <h3>Purchase Orders</h3><p>Create and follow purchase orders through authorization and delivery.</p>
+                </article>
+                <article class="module-card">
+                    <span class="module-number">04</span><span class="module-icon icon-violet" aria-hidden="true">↓</span>
+                    <h3>Material Receipts</h3><p>Record received goods and keep receipt activity connected to purchasing.</p>
+                </article>
+                <article class="module-card">
+                    <span class="module-number">05</span><span class="module-icon icon-rose" aria-hidden="true">↗</span>
+                    <h3>Material Issue Slips</h3><p>Document materials issued from inventory and the request details behind them.</p>
+                </article>
+                <article class="module-card">
+                    <span class="module-number">06</span><span class="module-icon icon-slate" aria-hidden="true">✓</span>
+                    <h3>Authorization</h3><p>Review and manage authorization steps for material and purchase workflows.</p>
+                </article>
+                <article class="module-card">
+                    <span class="module-number">07</span><span class="module-icon icon-teal" aria-hidden="true">⌕</span>
+                    <h3>Item &amp; Stock Masters</h3><p>Maintain item information and review stock by ledger and warehouse.</p>
+                </article>
+                <article class="module-card">
+                    <span class="module-number">08</span><span class="module-icon icon-orange" aria-hidden="true">▥</span>
+                    <h3>Registers &amp; Reports</h3><p>Review operational registers and reports for purchase and inventory activity.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="workflow-section" id="workflow">
+            <div class="page-width workflow-inner">
+                <div class="workflow-copy">
+                    <p class="eyebrow">A CONNECTED PROCESS</p>
+                    <h2>See the hand-offs, not just the paperwork.</h2>
+                    <p>Keep procurement steps linked from the initial indent through supplier quotations, purchase orders, authorization, and receipt. Inventory tools then help teams track stock and material issues.</p>
+                    <button class="text-link text-button" type="button" data-show-login aria-controls="signInPanel" aria-expanded="false">Go to your workspace <span aria-hidden="true">↗</span></button>
+                </div>
+                <div class="workflow-board" aria-label="Purchase indent leads to quotation, order, and material receipt">
+                    <div class="board-row"><span class="board-step">01</span><strong>Purchase Indent</strong><small>Request</small></div>
+                    <div class="board-link" aria-hidden="true"></div>
+                    <div class="board-row"><span class="board-step">02</span><strong>RFQ &amp; Quotation</strong><small>Compare</small></div>
+                    <div class="board-link" aria-hidden="true"></div>
+                    <div class="board-row"><span class="board-step">03</span><strong>Purchase Order</strong><small>Authorize</small></div>
+                    <div class="board-link" aria-hidden="true"></div>
+                    <div class="board-row"><span class="board-step">04</span><strong>Material Receipt</strong><small>Record</small></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="pricing-section page-width" id="pricing">
+            <div class="pricing-card">
+                <div>
+                    <p class="eyebrow">PLANS &amp; PRICING</p>
+                    <h2>Find the right fit for your operation.</h2>
+                    <p>Pricing is available in Indian rupees. Get in touch to discuss your team’s requirements and receive plan details.</p>
+                </div>
+                <a class="button button-light" href="#contact">Request pricing <span aria-hidden="true">↗</span></a>
+                <span class="pricing-mark" aria-hidden="true">₹</span>
+            </div>
+        </section>
+
+        <section class="contact-section page-width" id="contact">
+            <div class="contact-copy">
+                <p class="eyebrow">LET’S TALK</p>
+                <h2>See how Business OS could fit your workflow.</h2>
+                <p>Tell us what your team needs. Your default email app will open with a demo request ready to send.</p>
+                <a class="contact-email" href="mailto:ramveer@racsenntechmologies.com">ramveer@racsenntechmologies.com <span aria-hidden="true">↗</span></a>
+            </div>
+            <form class="demo-form" id="demoRequestForm" data-contact-email="ramveer@racsenntechmologies.com">
+                <div class="form-heading"><strong>Request a demo</strong><span>We’ll follow up about your requirements.</span></div>
+                <label for="demoName">Your name</label>
+                <input id="demoName" name="name" autocomplete="name" required>
+                <div class="form-row">
+                    <div><label for="demoEmail">Work email</label><input id="demoEmail" name="email" type="email" autocomplete="email" required></div>
+                    <div><label for="demoCompany">Company</label><input id="demoCompany" name="company" autocomplete="organization" required></div>
+                </div>
+                <label for="demoNeeds">What would you like to explore?</label>
+                <textarea id="demoNeeds" name="needs" rows="3" placeholder="Purchasing, stock, material issues, reports..." required></textarea>
+                <button class="button button-dark form-submit" type="submit">Prepare demo request <span aria-hidden="true">↗</span></button>
+                <p class="form-status" id="demoFormStatus" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="page-width footer-inner">
+            <a class="brand footer-brand" href="/" aria-label="Business OS home"><span class="brand-mark" aria-hidden="true">B.</span><span class="brand-name">Business OS<small>Operations, in one place</small></span></a>
+            <p>Purchasing and inventory management for connected operations.</p>
+            <button class="footer-login-link" type="button" data-show-login aria-controls="signInPanel" aria-expanded="false">Sign in to Business OS <span aria-hidden="true">↗</span></button>
+        </div>
+    </footer>
+    <script src="/dist/env-config.bundle.js"></script>
+    <script src="/dist/supabase-runtime.bundle.js?v=20261222-public-sign-in"></script>
+    <script src="/js/login.js?v=20261222-stay-on-landing"></script>
+    <script src="/dist/marketing-site.bundle.js?v=20261222-gsap-repeat"></script>
+</body>
+</html>

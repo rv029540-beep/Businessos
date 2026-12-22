@@ -14,13 +14,17 @@ window.addEventListener('DOMContentLoaded', function () {
     return;
   }
 
-  client.auth.getSession().then(({ data, error }) => {
-    if (error) throw error;
-    if (data.session) window.location.replace('dashboard.html');
-  }).catch((error) => {
-    message.textContent = `Unable to check your sign-in session: ${error.message}`;
-    message.hidden = false;
-  });
+  const isPublicLandingPage = ['/', '/index.html', '/html/index.html']
+    .includes(window.location.pathname);
+  if (!isPublicLandingPage) {
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
+      if (data.session) window.location.replace('dashboard.html');
+    }).catch((error) => {
+      message.textContent = `Unable to check your sign-in session: ${error.message}`;
+      message.hidden = false;
+    });
+  }
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();

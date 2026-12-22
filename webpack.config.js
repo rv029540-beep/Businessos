@@ -5,6 +5,7 @@ module.exports = {
   entry: {
     app: './js/app.js',
     'env-config': './js/env-config.js',
+    'marketing-site': './js/marketing-site.js',
     'supabase-runtime': './js/supabase-runtime.js'
   },
   mode: 'development',
@@ -33,8 +34,8 @@ module.exports = {
     ],
     historyApiFallback: {
       rewrites: [
-        { from: /^\/$/, to: '/dashboard.html' },
-        { from: /^\/index$/, to: '/dashboard.html' },
+        { from: /^\/$/, to: '/index.html' },
+        { from: /^\/index$/, to: '/index.html' },
       ],
     },
   },

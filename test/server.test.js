@@ -42,10 +42,22 @@ test('health endpoint reports the server is ready', async () => {
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
-test('root redirects to the Business OS login page', async () => {
-  const response = await fetch(`${baseUrl}/`, { redirect: 'manual' });
-  assert.equal(response.status, 302);
-  assert.equal(response.headers.get('location'), '/login.html');
+test('root serves the public Business OS website', async () => {
+  const response = await fetch(`${baseUrl}/`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/html/);
+  const homepage = await response.text();
+  assert.match(homepage, /Purchasing and inventory, connected/);
+  assert.match(homepage, /id="signInPanel"[^>]*hidden/);
+  assert.match(homepage, /id="loginForm"/);
+  assert.match(homepage, /data-show-login/);
+  assert.match(homepage, /marketing-site\.bundle\.js/);
+});
+
+test('legacy login URL opens the inline sign-in on the public website', async () => {
+  const response = await fetch(`${baseUrl}/login.html`);
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /\/\?signin=1/);
 });
 
 test('login endpoint rejects missing credentials without contacting Supabase', async () => {

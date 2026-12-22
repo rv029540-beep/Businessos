@@ -1,6 +1,35 @@
 document.addEventListener('DOMContentLoaded', () => {
   if (window.BUSINESSOS_PREVIEW_MODE) return;
 
+  // Skip toolbar creation on pages that have their own page-specific toolbars
+  // These pages have their own header buttons and don't need the shared voucher toolbar
+  const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
+  const isVoucherCreatePage = document.querySelector('#saveVoucherBtn') !== null && document.querySelector('#newVoucherBtn') !== null;
+  const isPurchaseOrderCreationPage = document.querySelector('#saveOrderBtn') !== null;
+  const isRequestForQuotationPage = document.querySelector('#rfqSaveBtn') !== null;
+  const isQuotationReceivePage = document.querySelector('#qrSaveBtn') !== null;
+
+  if (isPurchaseIndentPage) {
+    console.log('voucher-toolbar: skipping toolbar creation on purchase-indent page');
+    return;
+  }
+  if (isVoucherCreatePage) {
+    console.log('voucher-toolbar: skipping toolbar creation on voucher-create page');
+    return;
+  }
+  if (isPurchaseOrderCreationPage) {
+    console.log('voucher-toolbar: skipping toolbar creation on purchase-order-creation page');
+    return;
+  }
+  if (isRequestForQuotationPage) {
+    console.log('voucher-toolbar: skipping toolbar creation on request-for-quotation page');
+    return;
+  }
+  if (isQuotationReceivePage) {
+    console.log('voucher-toolbar: skipping toolbar creation on quotation-receive page');
+    return;
+  }
+
   const listBodies = [
     'inventoryTableBody', 'authorizeTableBody', 'issueAllBody', 'issuePendingBody',
     'piListBody', 'rfqAllBody', 'pendingPiBody', 'qrAllBody', 'pendingRfqBody',
@@ -73,6 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ['print', 'fa-print', 'Print list'],
     ['export', 'fa-file-csv', 'Export list to CSV']
   ].filter(([action]) => {
+    // Skip all actions on pages with their own page-specific toolbars
+    if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) return false;
     if (action === 'delete') return hasDeletableList || hasDeletableForm || nativeToolbarActions.delete.some((id) => host.querySelector(`#${id}`));
     if (action === 'filter') return hasList || nativeToolbarActions.filter.some((id) => host.querySelector(`#${id}`));
     if (['refresh', 'print', 'export'].includes(action)) return hasList || nativeToolbarActions[action].some((id) => host.querySelector(`#${id}`));
@@ -146,16 +177,36 @@ document.addEventListener('DOMContentLoaded', () => {
   if (fixedHost) host.prepend(bar);
   else host.append(bar);
 
-  // Check if we're on the purchase-indent page by looking for piNewBtn in the document
-// (host is .erp-card-header which is inside .erp-card, not a sibling of .workflow-page-heading)
-const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
-
   const setNativeButtonsHidden = (target, isHidden) => {
-    console.log('voucher-toolbar: setNativeButtonsHidden called with target:', target, 'isHidden:', isHidden, 'isPurchaseIndentPage:', isPurchaseIndentPage);
+    if (!target) {
+      console.log('voucher-toolbar: setNativeButtonsHidden called with null target, skipping');
+      return;
+    }
+    console.log('voucher-toolbar: setNativeButtonsHidden called with target:', target, 'isHidden:', isHidden, 'isPurchaseIndentPage:', isPurchaseIndentPage, 'isVoucherCreatePage:', isVoucherCreatePage);
     Object.values(nativeToolbarActions).flat().forEach((id) => {
       // Skip piNewBtn on purchase-indent page - it's a page-specific button, not a native toolbar button
       if (isPurchaseIndentPage && id === 'piNewBtn') {
         console.log('voucher-toolbar: skipping piNewBtn on purchase-indent page');
+        return;
+      }
+      // Skip voucher-create page buttons - they are page-specific
+      if (isVoucherCreatePage && ['saveVoucherBtn', 'newVoucherBtn'].includes(id)) {
+        console.log('voucher-toolbar: skipping', id, 'on voucher-create page');
+        return;
+      }
+      // Skip purchase-order-creation page buttons
+      if (isPurchaseOrderCreationPage && ['saveOrderBtn'].includes(id)) {
+        console.log('voucher-toolbar: skipping', id, 'on purchase-order-creation page');
+        return;
+      }
+      // Skip request-for-quotation page buttons
+      if (isRequestForQuotationPage && ['rfqSaveBtn'].includes(id)) {
+        console.log('voucher-toolbar: skipping', id, 'on request-for-quotation page');
+        return;
+      }
+      // Skip quotation-receive page buttons
+      if (isQuotationReceivePage && ['qrSaveBtn'].includes(id)) {
+        console.log('voucher-toolbar: skipping', id, 'on quotation-receive page');
         return;
       }
       const el = target.querySelector(`#${id}`);
@@ -189,11 +240,15 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       const nextHost = currentBody?.closest('.erp-card')?.querySelector('.erp-card-header');
       if (!nextHost) {
         bar.hidden = true;
+        if (host) {
+          setNativeButtonsHidden(host, false);
+          host = null;
+        }
         return;
       }
       bar.hidden = false;
       if (nextHost === host) return;
-      setNativeButtonsHidden(host, false);
+      if (host) setNativeButtonsHidden(host, false);
       host = nextHost;
       host.append(bar);
       setNativeButtonsHidden(host, true);
@@ -206,7 +261,7 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
   }
 
   const selectedRow = () => getRows()?.querySelector('tr.shared-voucher-selected');
-  const filterPanel = host.querySelector('.shared-voucher-filter-panel');
+  const filterPanel = bar.querySelector('.shared-voucher-filter-panel');
   const filterControls = {
     startDate: filterPanel?.querySelector('#sharedFilterStartDate'),
     endDate: filterPanel?.querySelector('#sharedFilterEndDate'),
@@ -311,7 +366,7 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
     if (!filterPanel) return;
     if (isOpen) populateFilterOptions();
     filterPanel.hidden = !isOpen;
-    const trigger = host.querySelector('[data-shared-voucher-action="filter"]');
+    const trigger = bar.querySelector('[data-shared-voucher-action="filter"]');
     trigger?.setAttribute('aria-expanded', String(isOpen));
     if (isOpen) filterControls.startDate?.focus();
     else trigger?.focus();
@@ -394,8 +449,8 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       || document.getElementById('poNo')?.value || '';
 
     if (action === 'new') {
-      if (isPurchaseIndentPage) {
-        console.log('voucher-toolbar: skipping new action on purchase-indent page - using page-specific handler');
+      if (isPurchaseIndentPage || isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping new action on page with page-specific toolbar');
         return;
       }
       if (!clickExisting('createVoucherBtn', 'newVoucherBtn', 'piNewBtn', 'newWorkflowBtn')) {
@@ -405,14 +460,26 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'save') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping save action on page with page-specific toolbar');
+        return;
+      }
       if (!clickExisting('saveVoucherBtn', 'piSaveBtn', 'rfqSaveBtn', 'qrSaveBtn', 'saveOrderTopBtn', 'saveOrderBtn', 'saveWorkflowBtn')) window.alert('There is no form to save on this page.');
       return;
     }
     if (action === 'print') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping print action on page with page-specific toolbar');
+        return;
+      }
       if (!clickExisting('printVoucherBtn', 'printBtn')) window.print();
       return;
     }
     if (action === 'cancel') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping cancel action on page with page-specific toolbar');
+        return;
+      }
       if (!clickExisting('piCancelBtn', 'rfqCancelBtn', 'qrCancelBtn', 'cancelOrderBtn')) {
         if (document.getElementById('voucherStatus')) window.location.href = 'inventory.html';
         else window.history.back();
@@ -420,10 +487,18 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'refresh') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping refresh action on page with page-specific toolbar');
+        return;
+      }
       if (!clickExisting('refreshBtn', 'refreshAuthorizeBtn', 'refreshOrdersBtn')) window.location.reload();
       return;
     }
     if (action === 'filter') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping filter action on page with page-specific toolbar');
+        return;
+      }
       const poFilters = document.querySelector('.po-list-filters');
       if (poFilters && !document.body.classList.contains('po-form-active')
           && document.getElementById('pendingQrView')?.hidden !== false) {
@@ -438,7 +513,7 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
         button.setAttribute('aria-expanded', String(Boolean(nativeFilterPanel && !nativeFilterPanel.classList.contains('hidden'))));
         return;
       }
-      const panel = host.querySelector('.shared-voucher-filter-panel');
+      const panel = bar.querySelector('.shared-voucher-filter-panel');
       if (panel) {
         setSharedFilterOpen(panel.hidden);
         return;
@@ -449,6 +524,10 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'delete') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping delete action on page with page-specific toolbar');
+        return;
+      }
       let config = deletableLists[body?.id];
       const checkedBoxes = body
         ? [...body.querySelectorAll('input[type="checkbox"]:checked')]
@@ -617,12 +696,20 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'email') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping email action on page with page-specific toolbar');
+        return;
+      }
       const subject = encodeURIComponent(`Voucher ${docNo}`);
       const bodyText = encodeURIComponent(`Please review voucher ${docNo}.`);
       window.location.href = `mailto:?subject=${subject}&body=${bodyText}`;
       return;
     }
     if (action === 'barcode') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping barcode action on page with page-specific toolbar');
+        return;
+      }
       if (!docNo) return window.alert('Open or select a voucher to copy its number.');
       if (!navigator.clipboard?.writeText) return window.prompt('Copy this voucher number for barcode use:', docNo);
       navigator.clipboard.writeText(docNo).then(
@@ -632,6 +719,10 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'approve' || action === 'hold') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping approve/hold action on page with page-specific toolbar');
+        return;
+      }
       if (action === 'approve' && body?.id === 'allPoBody') {
         const targets = [...(body.querySelectorAll('.voucher-select:checked') || [])].map((input) => input.value);
         if (!targets.length && row?.dataset.openPoRow) targets.push(row.dataset.openPoRow);
@@ -656,6 +747,10 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'reject') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping reject action on page with page-specific toolbar');
+        return;
+      }
       if (!['inventoryTableBody', 'authorizeTableBody'].includes(body?.id)) return window.alert('Reject is available for Material Issue vouchers.');
       const checkboxes = [...(body?.querySelectorAll('.voucher-select:checked') || [])];
       const targets = checkboxes.length ? checkboxes.map((input) => input.value) : row?.dataset.docNo ? [row.dataset.docNo] : row?.dataset.openDoc ? [row.dataset.openDoc] : [];
@@ -667,21 +762,37 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'info') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping info action on page with page-specific toolbar');
+        return;
+      }
       if (!row) return window.alert(docNo ? `Voucher: ${docNo}` : 'Select a voucher row first.');
       window.alert(row.innerText.trim().replace(/\s+/g, ' | '));
       return;
     }
     if (action === 'sort') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping sort action on page with page-specific toolbar');
+        return;
+      }
       if (!body) return window.alert('Sorting is available on voucher lists.');
       const rows = [...body.rows].reverse();
       rows.forEach((item) => body.append(item));
       return;
     }
     if (action === 'settings') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping settings action on page with page-specific toolbar');
+        return;
+      }
       document.body.classList.toggle('compact-voucher-view');
       return;
     }
     if (action === 'export') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping export action on page with page-specific toolbar');
+        return;
+      }
       const table = body?.closest('table');
       if (!table) return window.alert('Export is available on voucher lists.');
       const csv = [...table.rows].filter((tableRow) => !tableRow.hidden).map((tableRow) => [...tableRow.cells].map((cell) =>
@@ -695,11 +806,19 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
       return;
     }
     if (action === 'collapse') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping collapse action on page with page-specific toolbar');
+        return;
+      }
       const listView = body?.closest('section') || document.querySelector('.inventory-table-wrapper');
       if (listView) listView.classList.toggle('voucher-list-collapsed');
       return;
     }
     if (action === 'clear') {
+      if (isVoucherCreatePage || isPurchaseOrderCreationPage || isRequestForQuotationPage || isQuotationReceivePage) {
+        console.log('voucher-toolbar: skipping clear action on page with page-specific toolbar');
+        return;
+      }
       body?.querySelectorAll('.shared-voucher-selected, .voucher-select:checked').forEach((item) => {
         item.classList.remove('shared-voucher-selected');
         if (item.matches('input[type="checkbox"]')) item.checked = false;
@@ -723,7 +842,7 @@ const isPurchaseIndentPage = document.querySelector('#piNewBtn') !== null;
     if (event.key !== 'Escape') return;
     if (filterPanel && !filterPanel.hidden) {
       filterPanel.hidden = true;
-      host.querySelector('[data-shared-voucher-action="filter"]')?.setAttribute('aria-expanded', 'false');
+      bar.querySelector('[data-shared-voucher-action="filter"]')?.setAttribute('aria-expanded', 'false');
       return;
     }
     const poFilters = document.querySelector('.po-list-filters.is-open');

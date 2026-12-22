@@ -17,9 +17,19 @@
 .erp-page .btn-danger,
 .erp-page .erp-btn-danger,
 .erp-page .btn-outline,
+/* Standardize all button heights to 40px across all ERP pages */
+.erp-page .erp-btn,
+.erp-page .erp-btn-primary,
+.erp-page .erp-btn-secondary,
+.erp-page .erp-btn-danger,
 .erp-page .erp-btn-outline,
 .erp-page .action-btn,
 .erp-page .page-btn,
+.erp-page .btn,
+.erp-page .btn-primary,
+.erp-page .btn-secondary,
+.erp-page .btn-danger,
+.erp-page .btn-outline,
 .dashboard-page .btn:not(.dashboard-quick-btn),
 .dashboard-page .erp-btn:not(.dashboard-quick-btn),
 .dashboard-page .btn-primary:not(.dashboard-quick-btn),
@@ -80,24 +90,23 @@
 }
 
 /* Shared voucher filter modal */
+/* Make #piNewBtn match standard primary button style */
 .erp-page #piNewBtn {
-  border: 1px solid #2d6ca8;
-  background: #2d6ca8;
-  color: #ffffff;
-  box-shadow: 0 6px 14px rgba(45, 108, 168, 0.16);
+  border: none;
+  background: var(--text);
+  color: var(--card);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
 }
 
 .erp-page #piNewBtn:hover,
 .erp-page #piNewBtn:focus-visible {
-  border-color: #245b91;
-  background: #245b91;
-  color: #ffffff;
+  background: var(--muted);
+  color: var(--card);
 }
 
 .erp-page #piNewBtn:active {
-  border-color: #1e507e;
-  background: #1e507e;
-  color: #ffffff;
+  background: var(--card);
+  color: var(--text);
 }
 
 .erp-page .shared-voucher-filter-panel.filter-modal,
@@ -117,6 +126,14 @@
 .erp-page .shared-voucher-filter-panel.filter-modal[hidden],
 .erp-page .filter-modal[hidden] {
   display: none;
+}
+
+.erp-page .filter-modal.hidden {
+  display: none;
+}
+
+.erp-page .shared-voucher-native-hidden {
+  display: none !important;
 }
 
 .erp-page .shared-voucher-filter-panel .filter-dialog,
@@ -169,6 +186,38 @@
   border-color: #cbd5e1;
   background: #eef2f7;
   color: #1e293b;
+}
+
+/* Standardize shared voucher toolbar action buttons */
+.erp-page .shared-voucher-action {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 10px;
+  background: var(--bg-dark);
+  color: var(--text);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.erp-page .shared-voucher-action:hover {
+  background: var(--text);
+  color: var(--card);
+}
+
+.erp-page .shared-voucher-action i {
+  font-size: 1.1rem;
+}
+
+/* Ensure shared voucher toolbar has proper spacing */
+.erp-page .shared-voucher-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .erp-page .filter-divider {
@@ -392,6 +441,140 @@ body.erp-page {
   max-width: 100%;
 }
 
+/* Standardize all table cell heights to 58px across all ERP pages */
+.erp-page .erp-table th,
+.erp-page .erp-table td,
+.erp-page .voucher-table th,
+.erp-page .voucher-table td,
+.erp-page .table th,
+.erp-page .table td,
+.erp-page #piItemTable th,
+.erp-page #piItemTable td {
+  height: 58px;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+.erp-page #piItemTable th:first-child,
+.erp-page #piItemTable td:first-child {
+  width: 56px;
+  text-align: center;
+}
+
+/* Standardize all input/select heights in table cells to 40px */
+.erp-page .erp-table td > input,
+.erp-page .erp-table td > select,
+.erp-page .erp-table td > output,
+.erp-page .voucher-table td > input,
+.erp-page .voucher-table td > select,
+.erp-page .voucher-table td > output,
+.erp-page .table td > input,
+.erp-page .table td > select,
+.erp-page .table td > output,
+.erp-page #piItemTable td > input,
+.erp-page #piItemTable td > select,
+.erp-page #piItemTable td > output {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px !important;
+  min-height: 40px !important;
+}
+
+/* Override any page-specific form styles that might set different heights */
+.erp-page .erp-field > input,
+.erp-page .erp-field > select,
+.erp-page .erp-field > textarea {
+  height: 40px !important;
+  min-height: 40px !important;
+}
+
+/* Standardize all input/select in table cells */
+.erp-page .erp-table td > input,
+.erp-page .erp-table td > select,
+.erp-page .voucher-table td > input,
+.erp-page .voucher-table td > select,
+.erp-page .table td > input,
+.erp-page .table td > select,
+.erp-page #piItemTable td > input,
+.erp-page #piItemTable td > select {
+  padding: 0 10px !important;
+  border: 1px solid #d7dee8 !important;
+  border-radius: 8px;
+  background: #ffffff !important;
+  line-height: 1.2;
+}
+
+/* Fix arrow position in dropdowns/selects - ensure consistent positioning */
+.erp-page .erp-field select,
+.erp-page .erp-table td > select,
+.erp-page .voucher-table td > select,
+.erp-page .table td > select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 36px;
+}
+
+.erp-page #piItemTable td > input:focus {
+  border-color: #7aa7de !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  outline: none;
+}
+
+.erp-page #piItemTable td > output {
+  justify-content: center;
+}
+
+.erp-page #piItemTable td[data-line-unit] {
+  text-align: center;
+}
+
+/* Material Issue Voucher Items Table - match Purchase Indent table styling */
+.erp-page .issue-items-card .erp-table th,
+.erp-page .issue-items-card .erp-table td {
+  height: 58px;
+  box-sizing: border-box;
+  vertical-align: middle;
+  padding: 10px 12px;
+}
+
+.erp-page .issue-items-card .erp-table th:first-child,
+.erp-page .issue-items-card .erp-table td:first-child {
+  width: 56px;
+  text-align: center;
+}
+
+.erp-page .issue-items-card .erp-table td > input,
+.erp-page .issue-items-card .erp-table td > select,
+.erp-page .issue-items-card .erp-table td > output {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  border: 1px solid #d7dee8 !important;
+  border-radius: 8px;
+  background: #ffffff !important;
+  line-height: 1.2;
+}
+
+.erp-page .issue-items-card .erp-table td > input:focus {
+  border-color: #7aa7de !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  outline: none;
+}
+
+.erp-page .issue-items-card .erp-table td > output {
+  justify-content: center;
+}
+
 .erp-page .erp-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
@@ -451,6 +634,47 @@ body.erp-page {
   min-width: 620px;
 }
 
+@media print {
+  .inventory-page .erp-sidebar,
+  .inventory-page .erp-topbar,
+  .inventory-page .workflow-page-heading,
+  .inventory-page .inventory-toolbar,
+  .inventory-page .inventory-card-header,
+  .inventory-page .inventory-card-footer,
+  .inventory-page .filter-modal {
+    display: none !important;
+  }
+
+  .inventory-page .erp-main {
+    width: 100%;
+    margin: 0;
+  }
+
+  .inventory-page .erp-content {
+    padding: 0;
+  }
+
+  .inventory-page .inventory-card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .inventory-page .inventory-table-wrapper {
+    overflow: visible;
+  }
+
+  .inventory-page .inventory-table {
+    width: 100%;
+    min-width: 100%;
+    font-size: 9pt;
+  }
+
+  .inventory-page.print-selected-only .inventory-table tbody tr:not(.print-selected) {
+    display: none !important;
+  }
+}
+
 @media (max-width: 1100px) {
   .erp-page .erp-content {
     padding: 20px;
@@ -467,7 +691,7 @@ body.erp-page {
 
 @media (max-width: 920px) {
   .erp-page .erp-sidebar {
-    transform: translateX(0);
+    transform: translateX(-100%);
     width: 220px;
   }
 

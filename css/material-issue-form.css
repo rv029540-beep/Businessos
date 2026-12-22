@@ -78,7 +78,8 @@
 }
 
 .issue-items-card .erp-table {
-  min-width: 860px;
+  min-width: unset;
+  width: 100%;
 }
 
 .issue-items-card #voucherStatus:empty {

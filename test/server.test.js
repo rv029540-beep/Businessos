@@ -44,6 +44,12 @@ test('root serves the public Business OS website', async () => {
   assert.match(homepage, /marketing-site\.bundle\.js/);
 });
 
+test('legacy HTML homepage route serves the public website', async () => {
+  const response = await fetch(`${baseUrl}/html/index.html`);
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /Purchasing and inventory, connected/);
+});
+
 test('legacy login URL opens the inline sign-in on the public website', async () => {
   const response = await fetch(`${baseUrl}/login.html`);
   assert.equal(response.status, 200);

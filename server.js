@@ -41,7 +41,7 @@ app.use('/dist', express.static(path.join(root, 'dist')));
 app.use('/images', express.static(path.join(root, 'images')));
 app.use(express.static(path.join(root, 'html'), { index: false }));
 
-app.get('/', (req, res) => {
+app.get(['/', '/html/index.html'], (req, res) => {
   res.sendFile(path.join(root, 'html', 'index.html'));
 });
 

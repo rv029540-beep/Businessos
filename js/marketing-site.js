@@ -27,8 +27,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const entrance = gsap.timeline({ defaults: { ease: 'power2.out' } });
     entrance
-      .from('.site-header > *', { autoAlpha: 0, y: -10, duration: 0.4, stagger: 0.07 })
-      .from('.hero-copy > .eyebrow, .hero h1, .hero-description, .hero-actions > *, .hero-note', {
+      .from('.site-header > *', { autoAlpha: 0, duration: 0.4, stagger: 0.07 })
+      .from('.hero-copy > .eyebrow, .hero h1, .hero-description, .hero-actions, .hero-note', {
         autoAlpha: 0,
         y: 18,
         duration: 0.48,

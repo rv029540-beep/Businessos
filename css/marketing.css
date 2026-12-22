@@ -100,6 +100,7 @@ button, input, textarea { font: inherit; }
 
 .site-nav {
   display: flex;
+  height: 48px;
   align-items: center;
   gap: 34px;
   color: var(--site-muted);
@@ -137,7 +138,7 @@ button, input, textarea { font: inherit; }
 .button-dark:hover { background: var(--site-muted); }
 .button-light { background: var(--site-white); color: var(--site-ink); }
 .button-light:hover { background: var(--site-soft); }
-.header-login { min-height: 40px; margin-left: 35px; padding-inline: 15px; }
+.header-login { height: 48px; min-height: 48px; margin-left: 35px; padding-inline: 15px; }
 
 .hero {
   display: grid;
@@ -211,7 +212,12 @@ h1, h2, h3, p { margin-top: 0; }
   font-weight: 650;
 }
 
-.hero-actions .text-link { min-height: 48px; }
+.hero-actions .button,
+.hero-actions .text-link {
+  height: 48px;
+}
+
+.hero-actions .text-link { line-height: 1; }
 
 .hero-note {
   display: flex;

@@ -1,39 +1,29 @@
 const assert = require('node:assert/strict');
 const { after, before, test } = require('node:test');
-const vercelLoginHandler = require('../api/auth/login');
+const vercelLoginApp = require('../api/auth/login');
 const getMissingVariables = require('../scripts/validate-env');
+const { getPublicSupabaseKey } = require('../lib/public-supabase-key');
 const app = require('../server');
 
 let server;
+let vercelServer;
 let baseUrl;
-
-function createResponseRecorder() {
-  return {
-    headers: {},
-    setHeader(name, value) {
-      this.headers[name] = value;
-    },
-    status(code) {
-      this.statusCode = code;
-      return this;
-    },
-    json(body) {
-      this.body = body;
-      return this;
-    }
-  };
-}
+let vercelBaseUrl;
 
 before(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  vercelServer = vercelLoginApp.listen(0);
+  await new Promise((resolve) => vercelServer.once('listening', resolve));
+  vercelBaseUrl = `http://127.0.0.1:${vercelServer.address().port}`;
 });
 
 after(async () => {
-  await new Promise((resolve, reject) => {
-    server.close((error) => error ? reject(error) : resolve());
-  });
+  await Promise.all([server, vercelServer].map((instance) => new Promise((resolve, reject) => {
+    instance.close((error) => error ? reject(error) : resolve());
+  })));
 });
 
 test('health endpoint reports the server is ready', async () => {
@@ -86,21 +76,40 @@ test('login endpoint reports malformed JSON as a client error', async () => {
   });
 });
 
-test('Vercel login function only accepts POST requests', async () => {
-  const response = createResponseRecorder();
-  await vercelLoginHandler({ method: 'GET' }, response);
-
-  assert.equal(response.statusCode, 405);
-  assert.equal(response.headers.Allow, 'POST');
+test('Vercel login endpoint only accepts POST requests', async () => {
+  const response = await fetch(`${vercelBaseUrl}/api/auth/login`);
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('allow'), 'POST');
 });
 
-test('Vercel login function rejects missing credentials', async () => {
-  const response = createResponseRecorder();
-  await vercelLoginHandler({ method: 'POST', body: {} }, response);
-
-  assert.equal(response.statusCode, 400);
-  assert.deepEqual(response.body, {
+test('Vercel login endpoint rejects missing credentials', async () => {
+  const response = await fetch(`${vercelBaseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({})
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
     error: 'Enter a valid email address and password.'
+  });
+});
+
+test('Vercel login endpoint rate-limits repeated attempts from one client', async () => {
+  const url = `${vercelBaseUrl}/api/auth/login`;
+  const headers = {
+    'Content-Type': 'application/json',
+    'X-Forwarded-For': '198.51.100.42'
+  };
+
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify({}) });
+    assert.equal(response.status, 400);
+  }
+
+  const limitedResponse = await fetch(url, { method: 'POST', headers, body: JSON.stringify({}) });
+  assert.equal(limitedResponse.status, 429);
+  assert.deepEqual(await limitedResponse.json(), {
+    error: 'Too many sign-in attempts. Please try again later.'
   });
 });
 
@@ -109,4 +118,20 @@ test('build accepts the Supabase environment variable names set in Vercel', () =
     NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example'
   }), []);
+});
+
+test('browser config rejects service-role keys', () => {
+  const serviceRolePayload = Buffer.from(JSON.stringify({ role: 'service_role' })).toString('base64url');
+  const serviceRoleJwt = `header.${serviceRolePayload}.signature`;
+
+  assert.equal(getPublicSupabaseKey({
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_example'
+  }), '');
+  assert.equal(getPublicSupabaseKey({
+    SUPABASE_ANON_KEY: serviceRoleJwt
+  }), '');
+  assert.deepEqual(getMissingVariables({
+    NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_ANON_KEY: serviceRoleJwt
+  }), ['a valid Supabase publishable/anon key (service-role keys are not allowed)']);
 });

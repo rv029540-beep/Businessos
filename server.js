@@ -2,18 +2,12 @@ require('dotenv').config();
 
 const path = require('path');
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const createAuthRateLimit = require('./lib/auth-rate-limit');
 const { signIn } = require('./lib/auth');
 
 const app = express();
 const root = __dirname;
-const authRateLimit = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  message: { error: 'Too many sign-in attempts. Please try again later.' }
-});
+const authRateLimit = createAuthRateLimit();
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '10kb' }));

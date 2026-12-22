@@ -1,4 +1,5 @@
 require('dotenv').config({ quiet: true });
+const { getPublicSupabaseKey } = require('../lib/public-supabase-key');
 
 function getMissingVariables(env = process.env) {
   const missingVariables = [];
@@ -6,8 +7,8 @@ function getMissingVariables(env = process.env) {
   if (!env.SUPABASE_URL && !env.NEXT_PUBLIC_SUPABASE_URL) {
     missingVariables.push('SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL');
   }
-  if (!env.SUPABASE_ANON_KEY && !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    missingVariables.push('SUPABASE_ANON_KEY or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+  if (!getPublicSupabaseKey(env)) {
+    missingVariables.push('a valid Supabase publishable/anon key (service-role keys are not allowed)');
   }
 
   return missingVariables;

@@ -45,6 +45,10 @@ window.addEventListener('DOMContentLoaded', function () {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     }).then(async (response) => {
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('The sign-in API is unavailable on this static server. Open Business OS through its Node server.');
+      }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Sign-in failed.');
       if (!result.session?.access_token || !result.session?.refresh_token) {

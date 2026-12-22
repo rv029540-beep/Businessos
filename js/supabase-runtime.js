@@ -30,7 +30,7 @@ const publishableKey = config?.SUPABASE_ANON_KEY;
 
 if (!url || !publishableKey || url.includes('your-project-ref') ||
     publishableKey.includes('your-anon-key') || publishableKey.includes('your-publishable-key')) {
-  throw new Error('Supabase configuration is missing. Set SUPABASE_URL and SUPABASE_ANON_KEY.');
+  throw new Error('Supabase configuration is missing. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.');
 }
 
 const client = createClient(url, publishableKey, {

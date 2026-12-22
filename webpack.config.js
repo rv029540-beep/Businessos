@@ -1,5 +1,15 @@
 const path = require('path');
-const Dotenv = require('dotenv-webpack');
+const webpack = require('webpack');
+require('dotenv').config({ quiet: true });
+
+const { getPublicSupabaseKey } = require('./lib/public-supabase-key');
+
+const publicSupabaseConfig = {
+  SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    'https://your-project-ref.supabase.co',
+  SUPABASE_ANON_KEY: getPublicSupabaseKey(process.env) || 'your-publishable-key'
+};
 
 module.exports = {
   entry: {
@@ -54,7 +64,9 @@ module.exports = {
     ]
   },
   plugins: [
-    new Dotenv({ systemvars: true, silent: true }),
+    new webpack.DefinePlugin({
+      __PUBLIC_SUPABASE_CONFIG__: JSON.stringify(publicSupabaseConfig)
+    })
   ],
   resolve: {
     extensions: ['.js']

@@ -52,7 +52,15 @@ test('root serves the public Business OS website', async () => {
   assert.match(homepage, /id="signInPanel"[^>]*hidden/);
   assert.match(homepage, /id="loginForm"/);
   assert.match(homepage, /data-show-login/);
+  assert.match(homepage, /favicon\.svg\?v=20261222-brand/);
   assert.match(homepage, /marketing-site\.bundle\.js/);
+});
+
+test('serves the Business OS browser-tab icon', async () => {
+  const response = await fetch(`${baseUrl}/images/favicon.svg`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /image\/svg\+xml/);
+  assert.match(await response.text(), /B\./);
 });
 
 test('legacy HTML homepage route serves the public website', async () => {

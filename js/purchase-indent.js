@@ -1,5 +1,7 @@
-document.addEventListener('DOMContentLoaded', function () {
-    console.log('Purchase Indent: DOMContentLoaded fired');
+(() => {
+    console.log('Purchase Indent: initializing form controls');
+    const appStorageReady = window.APP_STORAGE_READY || Promise.resolve();
+    let storageReady = !window.APP_STORAGE_READY;
     const requiredIds = ['piListView', 'piFormView', 'piNewBtn', 'piListBody', 'piCount', 'piVoucherNo', 'piDate', 'piLinesBody', 'piItemOptions', 'piSaveBtn', 'piCancelBtn', 'piMessage', 'piAddRowBtn'];
     const elements = {};
     requiredIds.forEach((id) => {
@@ -16,6 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const isDesignPreview = window.BUSINESSOS_PREVIEW_MODE === true;
     const baseRowCount = 3;
     let editingPiId = null;
+    let formOpen = false;
     let itemCache = null;
     const requestedByField = document.getElementById('piRequestedBy');
     IMS.setEmployeeOptions(requestedByField);
@@ -27,6 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getItems() {
+        if (!storageReady) return [];
         if (itemCache === null) itemCache = IMS.items();
         return itemCache;
     }
@@ -114,6 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function openForm(piId = null) {
         console.log('Purchase Indent: openForm called with piId:', piId);
+        formOpen = true;
         elements.piListView.hidden = true;
         elements.piFormView.hidden = false;
         try {
@@ -175,6 +180,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateItemOptions(query) {
+        if (!storageReady) {
+            elements.piItemOptions.replaceChildren();
+            return;
+        }
         const normalizedQuery = query.trim().toLowerCase();
         if (!normalizedQuery) {
             elements.piItemOptions.replaceChildren();
@@ -191,6 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function saveIndent() {
         if (isDesignPreview) return message('Voucher saving is disabled in design preview.', true);
+        if (!storageReady) return message('Database is still connecting. Please wait a moment and try again.', true);
 
         const lines = [];
         const rows = [...elements.piLinesBody.querySelectorAll('tr')];
@@ -252,6 +262,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function closeForm() {
+        formOpen = false;
         elements.piFormView.hidden = true;
         elements.piListView.hidden = false;
         renderList();
@@ -259,10 +270,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Listeners
     console.log('Purchase Indent: Adding click listener to piNewBtn');
-    elements.piNewBtn.addEventListener('click', () => {
-        console.log('Purchase Indent: piNewBtn clicked');
-        openForm();
-    });
+    if (elements.piNewBtn) {
+        elements.piNewBtn.addEventListener('click', (e) => {
+            console.log('Purchase Indent: piNewBtn clicked');
+            e.preventDefault();
+            e.stopPropagation();
+            openForm();
+        });
+    }
     elements.piCancelBtn.addEventListener('click', closeForm);
     elements.piSaveBtn.addEventListener('click', saveIndent);
     elements.piAddRowBtn.addEventListener('click', () => {
@@ -295,4 +310,22 @@ document.addEventListener('DOMContentLoaded', function () {
         sessionStorage.removeItem('softManagerPendingNavigation');
         openForm();
     }
-});
+
+    appStorageReady.then(() => {
+        storageReady = true;
+        itemCache = null;
+        renderList();
+        if (!formOpen) return;
+        IMS.setEmployeeOptions(requestedByField, requestedByField.value);
+        if (!editingPiId) {
+            elements.piVoucherNo.value = IMS.peekNo('PIU', elements.piDate.value);
+        }
+        elements.piLinesBody.querySelectorAll('[data-line-item]').forEach((input) => {
+            updateItemOptions(input.value);
+            fillItemDetails(input.closest('tr'));
+        });
+    }, (error) => {
+        console.error('Purchase Indent: database storage did not become ready.', error);
+        message('Database connection is not ready. Please sign in again or retry once connected.', true);
+    });
+})();

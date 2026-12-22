@@ -268,7 +268,7 @@ class UserProfileMenu {
         if (switcher) {
             const isOpen = !switcher.hidden;
             switcher.hidden = isOpen;
-            chevron?.style.transform = isOpen ? '' : 'rotate(180deg)';
+            if (chevron) chevron.style.transform = isOpen ? '' : 'rotate(180deg)';
             
             if (!isOpen) {
                 // Focus first org item
@@ -283,7 +283,7 @@ class UserProfileMenu {
         const chevron = this.dropdown.querySelector('.org-chevron');
         if (switcher && !switcher.hidden) {
             switcher.hidden = true;
-            chevron?.style.transform = '';
+            if (chevron) chevron.style.transform = '';
         }
     }
     

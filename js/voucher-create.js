@@ -2,12 +2,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const pageParams = new URLSearchParams(window.location.search);
   const mode = pageParams.get('mode') || '';
 
-  // "New Material Issue Slip" from material-issue-list.html opens the voucher list
-  if (mode === 'issue') {
-    window.location.href = 'material-issue-list.html?view=all';
-    return;
-  }
-
   const docNoField = document.getElementById('docNo');
   const dateField = document.getElementById('voucherDate');
   const itemsBody = document.getElementById('voucherItemsBody');

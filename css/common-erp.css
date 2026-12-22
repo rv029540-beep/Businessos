@@ -191,6 +191,8 @@ small { font-size: 0.85em; color: var(--muted); }
   border-radius: 10px;
   border: 1px solid transparent;
   color: var(--text);
+  height: 42px;
+  box-sizing: border-box;
 }
 
 .topbar-search:focus-within,
@@ -363,6 +365,8 @@ small { font-size: 0.85em; color: var(--muted); }
   cursor: pointer;
   transition: all 0.2s ease;
   margin-right: 8px;
+  height: 42px;
+  box-sizing: border-box;
 }
 
 .btn-primary,
@@ -378,6 +382,9 @@ small { font-size: 0.85em; color: var(--muted); }
   color: var(--card);
   border: none;
   cursor: pointer;
+  height: 42px;
+  box-sizing: border-box;
+}
   transition: all 0.2s ease;
   text-decoration: none;
   margin-right: 8px;
@@ -529,6 +536,9 @@ small { font-size: 0.85em; color: var(--muted); }
   color: var(--muted);
   border-bottom: 1px solid var(--border);
   background-color: var(--bg-dark);
+  height: 58px;
+  box-sizing: border-box;
+  vertical-align: middle;
 }
 
 .table td,
@@ -536,6 +546,9 @@ small { font-size: 0.85em; color: var(--muted); }
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
+  height: 58px;
+  box-sizing: border-box;
+  vertical-align: middle;
 }
 
 .table tr:hover td,
@@ -641,6 +654,23 @@ dialog::backdrop {
   color: var(--text);
   background: var(--bg);
   outline: none;
+  height: 42px;
+  box-sizing: border-box;
+}
+
+.erp-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+.erp-field textarea {
+  height: auto;
+  min-height: 80px;
 }
 
 .erp-field input:focus,

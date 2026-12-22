@@ -188,9 +188,16 @@
 }
 
 .btn-primary {
-  background-color: var(--text);
-  color: var(--card);
-  border-color: var(--text);
+  background-color: #002147;
+  color: #ffffff;
+  border-color: #002147;
+  border-radius: 12px;
+  padding: 8px 14px;
+  height: 42px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .btn-primary:hover { background-color: var(--muted); border-color: var(--muted); }

@@ -4,9 +4,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const storageKey = 'materialRequisitionVouchers';
   const pageSize = 25;
+  const closedStatuses = new Set(['approved', 'authorized', 'issued', 'completed', 'rejected', 'cancelled', 'canceled', 'void', 'draft']);
   let currentPage = 1;
-  let currentSource = readVouchers();
   let searchQuery = '';
+  let activeTab = 'all';
+  let activeFilters = null;
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[character]);
@@ -27,16 +29,45 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function readVouchers() {
-    return safeParse(storageKey, []);
+    const vouchers = safeParse(storageKey, []);
+    if (!Array.isArray(vouchers)) {
+      console.error(`Saved ${storageKey} data must be an array.`);
+      return [];
+    }
+    return vouchers;
   }
 
-  function renderVouchers(sourceVouchers = readVouchers()) {
-    currentSource = sourceVouchers;
-    const vouchers = sourceVouchers.slice().reverse();
+  function getVisibleVouchers() {
+    let vouchers = readVouchers().filter((voucher) => {
+      const status = String(voucher?.authorizationStatus || voucher?.status || 'Pending').trim().toLowerCase();
+      if (activeTab === 'pending') return !closedStatuses.has(status);
+      if (activeTab === 'draft') return status === 'draft';
+      return true;
+    });
+
+    if (activeFilters) {
+      const { startDate, endDate, warehouse, location, brand, item } = activeFilters;
+      vouchers = vouchers.filter((voucher) => {
+        const voucherDate = String(voucher?.date || voucher?.createdDate || '');
+        const voucherItems = Array.isArray(voucher?.items) ? voucher.items : [];
+        return (!startDate || Boolean(voucherDate) && voucherDate >= startDate)
+          && (!endDate || Boolean(voucherDate) && voucherDate <= endDate)
+          && (!warehouse || String(voucher?.warehouse || '').toLocaleLowerCase() === warehouse)
+          && (!location || String(voucher?.location || '').toLocaleLowerCase() === location)
+          && (!brand || voucherItems.some((entry) => String(entry?.brand || '').toLocaleLowerCase() === brand))
+          && (!item || voucherItems.some((entry) => String(entry?.item || '').toLocaleLowerCase() === item));
+      });
+    }
+
     const query = searchQuery.trim().toLowerCase();
-    const visibleVouchers = query
+    return query
       ? vouchers.filter((voucher) => JSON.stringify(voucher).toLowerCase().includes(query))
       : vouchers;
+  }
+
+  function renderVouchers() {
+    const visibleVouchers = getVisibleVouchers();
+    const vouchers = visibleVouchers.slice().reverse();
     const pageCount = Math.max(1, Math.ceil(visibleVouchers.length / pageSize));
     currentPage = Math.min(currentPage, pageCount);
     const pageVouchers = visibleVouchers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -127,20 +158,27 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('inventorySearch')?.addEventListener('input', (event) => {
     searchQuery = event.target.value;
     currentPage = 1;
-    renderVouchers(currentSource);
+    renderVouchers();
   });
-  document.getElementById('firstPage')?.addEventListener('click', () => { currentPage = 1; renderVouchers(currentSource); });
-  document.getElementById('prevPage')?.addEventListener('click', () => { currentPage -= 1; renderVouchers(currentSource); });
-  document.getElementById('nextPage')?.addEventListener('click', () => { currentPage += 1; renderVouchers(currentSource); });
+  document.getElementById('firstPage')?.addEventListener('click', () => { currentPage = 1; renderVouchers(); });
+  document.getElementById('prevPage')?.addEventListener('click', () => { currentPage -= 1; renderVouchers(); });
+  document.getElementById('nextPage')?.addEventListener('click', () => { currentPage += 1; renderVouchers(); });
   document.getElementById('lastPage')?.addEventListener('click', () => {
-    const query = searchQuery.trim().toLowerCase();
-    const filteredCount = query
-      ? currentSource.filter((voucher) => JSON.stringify(voucher).toLowerCase().includes(query)).length
-      : currentSource.length;
-    const count = Math.max(1, Math.ceil(filteredCount / pageSize));
-    currentPage = count;
-    renderVouchers(currentSource);
+    currentPage = Math.max(1, Math.ceil(getVisibleVouchers().length / pageSize));
+    renderVouchers();
   });
+
+  const tabs = Array.from(document.querySelectorAll('.erp-tab-btn[data-filter]'));
+  tabs.forEach((tab) => tab.addEventListener('click', () => {
+    activeTab = tab.dataset.filter;
+    tabs.forEach((button) => {
+      const isActive = button === tab;
+      button.classList.toggle('active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+    currentPage = 1;
+    renderVouchers();
+  }));
 
   const filterPanel = document.getElementById('filterPanel');
   const openFilterButton = document.getElementById('filterBtn');
@@ -192,6 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
     Object.values(filterFields).forEach((field) => {
       if (field) field.value = '';
     });
+    activeFilters = null;
     currentPage = 1;
     renderVouchers();
   });
@@ -209,22 +248,16 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
     const selectedFilterText = (key) => String(filterFields[key]?.value || '').trim().toLocaleLowerCase();
-    const warehouse = selectedFilterText('warehouse');
-    const location = selectedFilterText('location');
-    const brand = selectedFilterText('brand');
-    const item = selectedFilterText('item');
-    const filtered = readVouchers().filter((voucher) => {
-      const voucherDate = String(voucher?.date || voucher?.createdDate || '');
-      const voucherItems = Array.isArray(voucher?.items) ? voucher.items : [];
-      return (!startDate || Boolean(voucherDate) && voucherDate >= startDate)
-        && (!endDate || Boolean(voucherDate) && voucherDate <= endDate)
-        && (!warehouse || String(voucher?.warehouse || '').toLocaleLowerCase() === warehouse)
-        && (!location || String(voucher?.location || '').toLocaleLowerCase() === location)
-        && (!brand || voucherItems.some((entry) => String(entry?.brand || '').toLocaleLowerCase() === brand))
-        && (!item || voucherItems.some((entry) => String(entry?.item || '').toLocaleLowerCase() === item));
-    });
+    activeFilters = {
+      startDate,
+      endDate,
+      warehouse: selectedFilterText('warehouse'),
+      location: selectedFilterText('location'),
+      brand: selectedFilterText('brand'),
+      item: selectedFilterText('item')
+    };
     currentPage = 1;
-    renderVouchers(filtered);
+    renderVouchers();
     closeFilter();
   });
   renderVouchers();

@@ -47,7 +47,7 @@ window.addEventListener('DOMContentLoaded', function () {
     }).then(async (response) => {
       const contentType = response.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
-        throw new Error('The sign-in API is unavailable on this static server. Open Business OS through its Node server.');
+        throw new Error(`The sign-in API returned an unexpected response (HTTP ${response.status}). Check that the deployed API route is available.`);
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Sign-in failed.');

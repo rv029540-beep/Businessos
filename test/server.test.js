@@ -1,29 +1,40 @@
 const assert = require('node:assert/strict');
 const { after, before, test } = require('node:test');
-const vercelLoginApp = require('../api/auth/login');
+const vercelLoginHandler = require('../api/auth/login');
 const getMissingVariables = require('../scripts/validate-env');
 const { getPublicSupabaseKey } = require('../lib/public-supabase-key');
 const app = require('../server');
 
 let server;
-let vercelServer;
 let baseUrl;
-let vercelBaseUrl;
+
+function createResponseRecorder() {
+  return {
+    headers: {},
+    setHeader(name, value) {
+      this.headers[name.toLowerCase()] = value;
+    },
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    }
+  };
+}
 
 before(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}`;
-
-  vercelServer = vercelLoginApp.listen(0);
-  await new Promise((resolve) => vercelServer.once('listening', resolve));
-  vercelBaseUrl = `http://127.0.0.1:${vercelServer.address().port}`;
 });
 
 after(async () => {
-  await Promise.all([server, vercelServer].map((instance) => new Promise((resolve, reject) => {
-    instance.close((error) => error ? reject(error) : resolve());
-  })));
+  await new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+  });
 });
 
 test('health endpoint reports the server is ready', async () => {
@@ -83,38 +94,42 @@ test('login endpoint reports malformed JSON as a client error', async () => {
 });
 
 test('Vercel login endpoint only accepts POST requests', async () => {
-  const response = await fetch(`${vercelBaseUrl}/api/auth/login`);
-  assert.equal(response.status, 405);
-  assert.equal(response.headers.get('allow'), 'POST');
+  const response = createResponseRecorder();
+  await vercelLoginHandler({ method: 'GET', headers: {} }, response);
+  assert.equal(response.statusCode, 405);
+  assert.equal(response.headers.allow, 'POST');
 });
 
 test('Vercel login endpoint rejects missing credentials', async () => {
-  const response = await fetch(`${vercelBaseUrl}/api/auth/login`, {
+  const response = createResponseRecorder();
+  await vercelLoginHandler({
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({})
-  });
-  assert.equal(response.status, 400);
-  assert.deepEqual(await response.json(), {
+    headers: { 'x-forwarded-for': '198.51.100.41' },
+    body: {}
+  }, response);
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual(response.body, {
     error: 'Enter a valid email address and password.'
   });
 });
 
 test('Vercel login endpoint rate-limits repeated attempts from one client', async () => {
-  const url = `${vercelBaseUrl}/api/auth/login`;
-  const headers = {
-    'Content-Type': 'application/json',
-    'X-Forwarded-For': '198.51.100.42'
+  const request = {
+    method: 'POST',
+    headers: { 'x-forwarded-for': '198.51.100.42' },
+    body: {}
   };
-
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify({}) });
-    assert.equal(response.status, 400);
+    const response = createResponseRecorder();
+    await vercelLoginHandler(request, response);
+    assert.equal(response.statusCode, 400);
   }
 
-  const limitedResponse = await fetch(url, { method: 'POST', headers, body: JSON.stringify({}) });
-  assert.equal(limitedResponse.status, 429);
-  assert.deepEqual(await limitedResponse.json(), {
+  const limitedResponse = createResponseRecorder();
+  await vercelLoginHandler(request, limitedResponse);
+  assert.equal(limitedResponse.statusCode, 429);
+  assert.ok(Number(limitedResponse.headers['retry-after']) > 0);
+  assert.deepEqual(limitedResponse.body, {
     error: 'Too many sign-in attempts. Please try again later.'
   });
 });

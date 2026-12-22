@@ -1,23 +1,63 @@
-const express = require('express');
-const createAuthRateLimit = require('../../lib/auth-rate-limit');
 const { signIn } = require('../../lib/auth');
 
-const app = express();
+const WINDOW_MS = 15 * 60 * 1000;
+const ATTEMPT_LIMIT = 10;
+const MAX_TRACKED_CLIENTS = 5000;
+const attemptsByIp = new Map();
 
-app.set('trust proxy', 1);
-app.use((req, res, next) => {
+function getClientIp(req) {
+  const forwardedFor = req.headers?.['x-forwarded-for'];
+  if (typeof forwardedFor === 'string' && forwardedFor.trim()) {
+    return forwardedFor.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(ip, now = Date.now()) {
+  let attempts = attemptsByIp.get(ip);
+  if (!attempts || attempts.resetAt <= now) {
+    if (!attempts && attemptsByIp.size >= MAX_TRACKED_CLIENTS) {
+      for (const [key, record] of attemptsByIp) {
+        if (record.resetAt <= now) attemptsByIp.delete(key);
+      }
+      if (attemptsByIp.size >= MAX_TRACKED_CLIENTS) {
+        attemptsByIp.delete(attemptsByIp.keys().next().value);
+      }
+    }
+    attempts = { count: 0, resetAt: now + WINDOW_MS };
+    attemptsByIp.set(ip, attempts);
+  }
+
+  attempts.count += 1;
+  return {
+    limited: attempts.count > ATTEMPT_LIMIT,
+    retryAfter: Math.max(1, Math.ceil((attempts.resetAt - now) / 1000))
+  };
+}
+
+module.exports = async function loginHandler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed.' });
   }
-  return next();
-});
-app.use(express.json({ limit: '10kb' }));
-app.use(createAuthRateLimit());
 
-app.use(async (req, res, next) => {
-  const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
-  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const rateLimit = checkRateLimit(getClientIp(req));
+  if (rateLimit.limited) {
+    res.setHeader('Retry-After', String(rateLimit.retryAfter));
+    return res.status(429).json({
+      error: 'Too many sign-in attempts. Please try again later.'
+    });
+  }
+
+  let body;
+  try {
+    body = req.body;
+  } catch {
+    return res.status(400).json({ error: 'Request body must be valid JSON.' });
+  }
+
+  const email = typeof body?.email === 'string' ? body.email.trim() : '';
+  const password = typeof body?.password === 'string' ? body.password : '';
 
   if (!email || !password || password.length > 1024) {
     return res.status(400).json({ error: 'Enter a valid email address and password.' });
@@ -30,20 +70,7 @@ app.use(async (req, res, next) => {
     if (error.statusCode) {
       return res.status(error.statusCode).json({ error: error.message });
     }
-    return next(error);
+    console.error('Sign-in request failed:', error);
+    return res.status(500).json({ error: 'Unable to sign in right now.' });
   }
-});
-
-app.use((error, req, res, next) => {
-  if (res.headersSent) return next(error);
-  if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
-    return res.status(400).json({ error: 'Request body must be valid JSON.' });
-  }
-  if (error.type === 'entity.too.large') {
-    return res.status(413).json({ error: 'Request body is too large.' });
-  }
-  console.error('Sign-in request failed:', error);
-  return res.status(500).json({ error: 'Unable to sign in right now.' });
-});
-
-module.exports = app;
+};

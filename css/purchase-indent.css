@@ -1,0 +1,387 @@
+/* Purchase Indent CSS - Light Gray & Dark Gray */
+:root {
+  --bg: #f8fafc;
+  --text: #002147;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --card: #ffffff;
+  --bg-light: #f8fafc;
+  --bg-dark: #f1f5f9;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+}
+
+/* Module Specific Extensions */
+.form-section {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.form-section-header {
+  background: var(--bg-light);
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-section-body {
+  padding: 20px;
+}
+
+.item-table-header {
+  background: var(--bg-dark) !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+}
+
+.line-row:hover {
+  background: var(--bg-light) !important;
+}
+
+.btn-icon-only {
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.btn-remove {
+  color: var(--danger);
+  background: #fef2f2;
+}
+
+.btn-remove:hover {
+  background: var(--danger);
+  color: var(--card);
+}
+
+#piFormView {
+  scroll-margin-top: 80px;
+}
+
+/* Status badges for tabs */
+.status-badge {
+  display: inline-flex;
+  align-items: right;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--card);
+  background-color: var(--text);
+  cursor: pointer;
+  border: none;
+}
+
+.status-badge:hover {
+  opacity: 0.9;
+}
+
+.status-badge.active {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+
+.status-badge.status-neutral { background-color: var(--muted); }
+.status-badge.status-pending { background-color: var(--warning); }
+.status-badge.status-approved { background-color: var(--success); }
+.status-badge.status-rejected { background-color: var(--danger); }
+
+/* Table container */
+.erp-table-container {
+  overflow-x: auto;
+}
+
+.erp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.erp-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg-dark);
+}
+
+.erp-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.erp-table tr:hover td { background-color: var(--bg-light); }
+.erp-table tr:last-child td { border-bottom: none; }
+
+/* Form grid */
+.erp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.erp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.erp-field label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.erp-field input,
+.erp-field select,
+.erp-field textarea {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.erp-field input:focus,
+.erp-field select:focus,
+.erp-field textarea:focus {
+  border-color: var(--text);
+  background: var(--card);
+}
+
+.erp-field input[readonly] {
+  background: var(--bg-dark);
+  color: var(--muted);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background-color: #002147;
+  color: #ffffff;
+  border-color: #002147;
+  border-radius: 12px;
+  padding: 8px 14px;
+  height: 42px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary:hover { background-color: var(--muted); border-color: var(--muted); }
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.btn-secondary:hover { background-color: var(--bg-dark); color: var(--text); border-color: var(--text); }
+
+/* Card */
+.erp-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.erp-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: right;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.erp-card-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0;
+}
+
+.erp-card-body {
+  padding: 20px;
+}
+
+/* Search */
+.erp-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-dark);
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: var(--text);
+}
+
+.erp-search:focus-within { background: var(--card); border-color: var(--text); }
+
+.erp-search i { color: var(--muted); font-size: 1.05rem; }
+
+.erp-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+/* Tabs */
+.ims-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+/* Workflow page heading */
+.workflow-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 24px;
+}
+
+.workflow-heading-copy {
+  flex: 1;
+}
+
+.workflow-heading-copy h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.workflow-heading-copy p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.workflow-heading-actions {
+  margin-top: 16px;
+}
+
+/* Workflow overview panel */
+.workflow-overview-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 280px;
+  box-shadow: var(--shadow);
+}
+
+.po-overview-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+
+.po-overview-title span strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.po-overview-title span small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.po-overview-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.po-overview-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.po-overview-stats strong {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.po-overview-stats span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Message */
+#piMessage {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Responsive */
+@media (max-width: 920px) {
+  .workflow-page-heading {
+    flex-direction: column;
+  }
+  
+  .workflow-overview-panel {
+    min-width: 0;
+  }
+  
+  .po-overview-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .erp-form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .po-overview-stats {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; font-src 'self' data:; frame-src 'none'; object-src 'none'">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Backup | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261226-adaptive-columns" />
+</head>
+<body class="erp-page">
+    <main class="erp-content">
+        <section class="erp-card">
+            <div class="erp-card-header">
+                <div>
+                    <h1>Data Backup &amp; Restore</h1>
+                    <p>Download a private copy of your Business OS data, or restore a backup on another app URL.</p>
+                </a>
+            </a>
+            <div class="erp-card-body">
+                <p><strong>Important:</strong> Downloaded backups stay in this browser. Restoring a backup writes its records to your organization's database. Keep the downloaded file private.</p>
+                <p id="backupSummary" role="status" aria-live="polite">Checking browser data...</p>
+                <div>
+                    <button id="exportBackupBtn" class="btn-primary" type="button">Download backup</button>
+                    <label class="btn-secondary" for="backupFile">Choose backup file</label>
+                    <input id="backupFile" type="file" accept=".json,application/json" hidden />
+                    <button id="importBackupBtn" class="btn-secondary" type="button" disabled>Restore backup</button>
+                </a>
+                <p id="backupMessage" class="status-message" role="status" aria-live="polite" hidden></p>
+                <a href="login.html">Back to login</a>
+            </a>
+        </section>
+    </main>
+    <script src="../dist/env-config.bundle.js"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
+    <script src="../js/data-backup.js?v=20261218-supabase-auth"></script>
+</body>
+</html>

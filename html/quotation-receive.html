@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; font-src 'self' data:; frame-src 'none'; object-src 'none'">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quotation Receive | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261226-adaptive-columns" />
+</head>
+<body class="erp-page">
+    <aside class="erp-sidebar" id="erpSidebar">
+        <a class="erp-brand" href="dashboard.html">
+            <span class="erp-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse & Purchase</small></span>
+        </a>
+        <nav class="erp-nav">
+            <a class="erp-nav-link" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            
+            <div class="erp-nav-heading">Purchase Process</div>
+            <a class="erp-nav-link" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="erp-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for quotation</span></a>
+            <a class="erp-nav-link active" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="erp-nav-link" href="purchase-order-creation.html"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="erp-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material Receipt Note</span></a>
+            
+            <div class="erp-nav-heading">Material Management</div>
+            <a class="erp-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="erp-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            
+            <div class="erp-nav-heading">Inventory & Stock</div>
+            <a class="erp-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item Master</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            
+            <div class="erp-nav-heading">Reports</div>
+            <a class="erp-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Purchase Reports</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+    </aside>
+
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <div class="erp-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchBox" type="search" placeholder="Global Search..." />
+            </div>
+        </header>
+
+        <main class="erp-content">
+            <div class="workflow-page-heading">
+                <div class="workflow-heading-copy">
+                    <h1>Quotation Receive</h1>
+                    <p>Enter and track quotations received from various suppliers.</p>
+                    <div class="workflow-heading-actions">
+                        <div class="erp-tabs">
+                            <button id="tabAllQr" class="erp-tab-btn active">All Vouchers</button>
+                            <button id="tabPendingRfq" class="erp-tab-btn">Pending RFQs</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <section id="qrAllView" class="erp-card">
+                <div class="erp-card-header">
+                    <h2>All Quotations (<span id="qrCount">0</span>)</h2>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Quotation No</th>
+                                    <th>Request for Quotation No.</th>
+                                    <th>Supplier</th>
+                                    <th>Total Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="qrAllBody">
+                                <!-- Injected by quotation-receive.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pending RFQ View -->
+            <section id="qrPendingView" class="erp-card" hidden>
+                <div class="erp-card-header">
+                    <h2>Pending RFQs</h2>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Request for Quotation No.</th>
+                                    <th>Items</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingRfqBody">
+                                <!-- Injected by quotation-receive.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form View -->
+            <section id="qrFormView" class="erp-card" hidden>
+                <div class="erp-card-header">
+                    <h2>Receive Quotation</h2>
+                    <div>
+                        <button id="qrCancelBtn" class="btn-secondary" type="button">Cancel</button>
+                        <button id="qrSaveBtn" class="btn-primary" type="button">Save Quotation</button>
+                    </div>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-form-grid">
+                        <div class="erp-field">
+                            <label for="qrVoucherNo">Quotation No</label>
+                            <input id="qrVoucherNo" readonly />
+                        </div>
+                        <div class="erp-field">
+                            <label for="qrDate">Date</label>
+                            <input id="qrDate" type="date" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="qrRfqNo">Reference Request for Quotation No.</label>
+                            <input id="qrRfqNo" readonly />
+                        </div>
+                        <div class="erp-field">
+                            <label for="qrSupplier">Supplier</label>
+                            <select id="qrSupplier" required>
+                                <option value="">Select vendor from Account Master</option>
+                            </select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="qrTaxType">GST Type</label>
+                            <select id="qrTaxType">
+                                <option value="intra">CGST + SGST</option>
+                                <option value="inter">IGST</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="erp-card">
+                        <div class="erp-card-header">
+                            <h2><i class="fa-solid fa-list"></i> Quotation Item Details</h2>
+                        </div>
+                        <div class="erp-table-container">
+                            <table class="erp-table qr-lines-table">
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Brand</th>
+                                        <th>Item</th>
+                                        <th>Description</th>
+                                        <th>Unit</th>
+                                        <th>Stock In Hand</th>
+                                        <th>RFQ Balance</th>
+                                        <th>Qty</th>
+                                        <th>Rate</th>
+                                        <th>Total GST %</th>
+                                        <th>CGST %</th>
+                                        <th>SGST %</th>
+                                        <th>IGST %</th>
+                                        <th>Taxable Amt</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="qrLinesBody">
+                                    <!-- Dynamic Rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="erp-field">
+                            <label>Grand Total (Inc. GST):</label>
+                            <input id="qrGrandTotal" readonly value="0.00" />
+                        </div>
+                    </div>
+                    <p id="qrMessage"></p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="qrItemContextMenu" class="qr-context-menu" role="menu" hidden>
+        <button id="removeQrItemBtn" type="button" role="menuitem"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remove row</button>
+        <button id="insertQrItemBtn" type="button" role="menuitem"><i class="fa-solid fa-plus" aria-hidden="true"></i> Insert row</button>
+    </div>
+    <datalist id="qrPendingItemOptions"></datalist>
+    <script src="../dist/env-config.bundle.js"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
+    <script src="../js/ims-store.js?v=20261225-component-gst"></script>
+    <script src="../js/searchText.js"></script>
+    <script src="../js/header-user.js?v=20261221-header-buttons-fix"></script>
+    <script src="../js/quotation-receive.js?v=20261225-edit-sync-rate-snapshot"></script>
+    <script src="../js/workflow-overview.js?v=20261101-overview-cards"></script>
+    <script src="../js/voucher-toolbar.js?v=20261102-filter-fields"></script>
+</body>
+</html>

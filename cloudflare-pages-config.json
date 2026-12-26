@@ -1,0 +1,102 @@
+[[page]]
+  file = "public/index.html"
+
+[[page]]
+  file = "public/login.html"
+
+[[page]]
+  file = "public/dashboard.html"
+
+[[page]]
+  file = "public/inventory.html"
+
+[[page]]
+  file = "public/item-master.html"
+
+[[page]]
+  file = "public/purchase-order-list.html"
+
+[[page]]
+  file = "public/quotation-receive.html"
+
+[[page]]
+  file = "public/warehouse-stock-report.html"
+
+[[page]]
+  file = "public/registers.html"
+
+[[page]]
+  file = "public/stock-ledger.html"
+
+[[page]]
+  file = "public/material-issue-list.html"
+
+[[page]]
+  file = "public/material-receipt-note.html"
+
+[[page]]
+  file = "public/purchase-indent.html"
+
+[[page]]
+  file = "public/purchase-order-creation.html"
+
+[[page]]
+  file = "public/purchase-workflow.html"
+
+[[page]]
+  file = "public/data-backup.html"
+
+[[page]]
+  file = "public/env-config.html"
+
+[[page]]
+  file = "public/marketing-site.html"
+
+[[page]]
+  file = "public/voucher-create.html"
+
+[[page]]
+  file = "public/voucher-toolbar.html"
+
+[[page]]
+  file = "public/ims-store.html"
+
+[[page]]
+  file = "public/user-profile-menu.html"
+
+[[page]]
+  file = "public/breadcrumb.html"
+
+[[page]]
+  file = "public/data-table.html"
+
+[[page]]
+  file = "public/main-layout.html"
+
+[[page]]
+  file = "public/sidebar.html"
+
+[[page]]
+  file = "public/header-user.html"
+
+[[page]]
+  file = "public/notification-center.html"
+
+[[page]]
+  file = "public/org-selector.html"
+
+[[page]]
+  file = "public/user-profile-menu.html"
+
+[[page]]
+  file = "public/breadcrumb.html"
+
+[[page]]
+  file = "public/components-index.html"
+
+# Catch-all for client-side routing
+# This must be last - Cloudflare Pages serves index.html for unmatched routes
+[[routes]]
+  source = "/*"
+  status = 200
+  # Cloudflare Pages will serve index.html for these routes

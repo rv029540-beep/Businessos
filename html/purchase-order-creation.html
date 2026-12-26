@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; font-src 'self' data:; frame-src 'none'; object-src 'none'">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purchase Orders | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261226-adaptive-columns" />
+</head>
+<body class="erp-page">
+    <aside class="erp-sidebar" id="erpSidebar">
+        <a class="erp-brand" href="dashboard.html">
+            <span class="erp-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse & Purchase</small></span>
+        </a>
+        <nav class="erp-nav">
+            <a class="erp-nav-link" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            
+            <div class="erp-nav-heading">Purchase Process</div>
+            <a class="erp-nav-link" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="erp-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for quotation</span></a>
+            <a class="erp-nav-link" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="erp-nav-link active" href="purchase-order-creation.html"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="erp-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material Receipt Note</span></a>
+            
+            <div class="erp-nav-heading">Material Management</div>
+            <a class="erp-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="erp-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            
+            <div class="erp-nav-heading">Inventory & Stock</div>
+            <a class="erp-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item Master</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            
+            <div class="erp-nav-heading">Reports</div>
+            <a class="erp-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Purchase Reports</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+    </aside>
+
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <div class="erp-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchBox" type="search" placeholder="Global Search..." />
+            </div>
+        </header>
+
+        <main class="erp-content">
+            <div class="workflow-page-heading po-page-heading">
+                <div class="po-heading-copy">
+                    <h1>Purchase Orders</h1>
+                    <p>Generate and manage formal purchase orders from approved quotations.</p>
+                    <div class="workflow-heading-actions">
+                        <div class="erp-tabs po-tabs-ribbon">
+                            <button id="tabAllPo" class="erp-tab-btn active" type="button" aria-selected="true">All Purchase Orders</button>
+                            <button id="tabPendingQr" class="erp-tab-btn" type="button" aria-selected="false">Pending Quotations</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <section id="allPoView" class="erp-card">
+                <div class="erp-card-header">
+                    <h2>All Purchase Orders (<span id="poCount">0</span>)</h2>
+                    <button id="togglePoFiltersBtn" class="btn-secondary btn-sm">
+                        <i class="fa-solid fa-filter"></i> Filter
+                    </button>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-table-container">
+                        <table class="erp-table po-orders-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>PO No.</th>
+                                    <th>Date</th>
+                                    <th>Supplier</th>
+                                    <th>Quotation</th>
+                                    <th>Total Amount</th>
+                                    <th>Status</th>
+                                    <th>Authorization</th>
+                                    <th>Lines</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allPoBody">
+                                <!-- Injected by purchase-order.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pending QR View -->
+            <section id="pendingQrView" class="erp-card" hidden>
+                <div class="erp-card-header">
+                    <h2>Pending Quotations</h2>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>QR No.</th>
+                                    <th>Supplier</th>
+                                    <th>Total</th>
+                                    <th>Lines</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pendingQrBody">
+                                <!-- Injected by purchase-order.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Form View -->
+            <section id="poFormView" class="erp-card" hidden>
+                <div class="erp-card-header">
+                    <h2>Create Purchase Order</h2>
+                    <div>
+                        <button id="printOrderBtn" class="btn-secondary" type="button" hidden>Print PO</button>
+                        <button id="cancelOrderBtn" class="btn-secondary" type="button">Cancel</button>
+                        <button id="saveOrderBtn" class="btn-primary" type="button">Save Order</button>
+                    </div>
+                </div>
+                <div class="erp-card-body">
+                    <input id="orderId" type="hidden" />
+                    <input id="totalAmount" type="hidden" value="0" />
+                    <input id="poStatus" type="hidden" value="Pending" />
+                    <div class="erp-form-grid">
+                        <div class="erp-field">
+                            <label for="poNo">Document No.</label>
+                            <input id="poNo" type="text" readonly />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poDate">Date</label>
+                            <input id="poDate" type="date" />
+                        </div>
+                        <div class="erp-field po-supplier-field">
+                            <label for="supplier">Vendor Account</label>
+                            <input id="supplier" type="text" list="supplierAccounts" placeholder="Enter supplier" />
+                            <datalist id="supplierAccounts"></datalist>
+                            <div id="vendorAccountDetails" class="po-vendor-account-details" hidden></div>
+                            <p id="vendorAccountMessage" class="po-vendor-account-message" hidden></p>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poPaymentTerms">Payment Terms</label>
+                            <input id="poPaymentTerms" type="text" placeholder="e.g. 30 Days Net" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poLocation">Location</label>
+                            <input id="poLocation" type="text" placeholder="Location" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poWarehouse">Warehouse</label>
+                            <select id="poWarehouse"></select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poWarehouseGstin">Warehouse GSTIN</label>
+                            <input id="poWarehouseGstin" type="text" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poWarehousePan">Warehouse PAN</label>
+                            <input id="poWarehousePan" type="text" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poBillingAddress">Billing Address</label>
+                            <textarea id="poBillingAddress" rows="2"></textarea>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poWarehouseAddress">Shipping Address</label>
+                            <textarea id="poWarehouseAddress" rows="2"></textarea>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poEmployee">Employee</label>
+                            <select id="poEmployee"></select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poRequestedBy">Requested By</label>
+                            <select id="poRequestedBy"></select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="orderNotes">Narration</label>
+                            <textarea id="orderNotes" rows="3" placeholder="Enter order notes..."></textarea>
+                        </div>
+                        <div class="erp-field">
+                            <label for="workflowSelect">Quotation Ref</label>
+                            <select id="workflowSelect"></select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poQuotationDate">Quotation Date</label>
+                            <input id="poQuotationDate" type="date" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poSupplierRefNo">Supplier Ref No.</label>
+                            <input id="poSupplierRefNo" type="text" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poSupplierRefDate">Supplier Ref Date</label>
+                            <input id="poSupplierRefDate" type="date" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poPlaceOfSupply">Place of Supply</label>
+                            <input id="poPlaceOfSupply" type="text" placeholder="State" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poIsIgst">Is IGST</label>
+                            <select id="poIsIgst"><option value="No">No</option><option value="Yes">Yes</option></select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poReqNo">Req No.</label>
+                            <input id="poReqNo" type="text" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poRequestType">Request Type</label>
+                            <select id="poRequestType">
+                                <option value="Civil Items">Civil Items</option>
+                                <option value="Electrical Items">Electrical Items</option>
+                                <option value="General Items">General Items</option>
+                                <option value="Services">Services</option>
+                            </select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="poStoreMobile">Store Mobile No.</label>
+                            <input id="poStoreMobile" type="tel" />
+                        </div>
+                        <div class="erp-field">
+                            <label for="poItcEligible">ITC Eligible</label>
+                            <select id="poItcEligible"><option value="NA">NA</option><option value="Yes">Yes</option><option value="No">No</option></select>
+                        </div>
+                    </div>
+
+                    <div class="erp-card">
+                        <div class="erp-card-header">
+                            <h2><i class="fa-solid fa-list"></i> Order Item Details</h2>
+                        </div>
+                        <div class="erp-table-container">
+                            <table class="erp-table po-lines-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Category</th>
+                                        <th>Brand</th>
+                                        <th>Item</th>
+                                        <th>Description</th>
+                                        <th>Units</th>
+                                        <th>Quantity</th>
+                                        <th>L-Quotation</th>
+                                        <th>Rate</th>
+                                        <th>Gross</th>
+                                        <th>Disc.</th>
+                                        <th>Freight</th>
+                                        <th>Total GST %</th>
+                                        <th>CGST</th>
+                                        <th>SGST</th>
+                                        <th>IGST</th>
+                                        <th>Pre-GST Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="poLinesBody">
+                                    <!-- Injected by purchase-order.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="erp-field">
+                            <label>Order Net Total:</label>
+                            <input id="poNetDisplay" readonly value="0.00" />
+                        </div>
+                    </div>
+                    <p id="poMessage"></p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <section id="poPrintView" class="po-print-preview" aria-label="Purchase order print preview" hidden></section>
+    <script src="../dist/env-config.bundle.js"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
+    <script src="../js/ims-store.js?v=20261225-component-gst"></script>
+    <script src="../js/searchText.js"></script>
+    <script src="../js/header-user.js?v=20261221-header-buttons-fix"></script>
+    <script src="../js/purchase-order.js?v=20261225-edit-sync"></script>
+    <script src="../js/workflow-overview.js?v=20261101-overview-cards"></script>
+    <script src="../js/voucher-toolbar.js?v=20261102-filter-fields"></script>
+</body>
+</html>

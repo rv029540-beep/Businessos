@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; font-src 'self' data:; frame-src 'none'; object-src 'none'">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Material Issue Slip | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261226-adaptive-columns" />
+</head>
+<body class="erp-page">
+    <aside class="erp-sidebar" id="erpSidebar">
+        <a class="erp-brand" href="dashboard.html">
+            <span class="erp-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse & Purchase</small></span>
+        </a>
+        <nav class="erp-nav">
+            <a class="erp-nav-link" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            
+            <div class="erp-nav-heading">Purchase Process</div>
+            <a class="erp-nav-link" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="erp-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for quotation</span></a>
+            <a class="erp-nav-link" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="erp-nav-link" href="purchase-order-creation.html"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="erp-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material Receipt Note</span></a>
+            
+            <div class="erp-nav-heading">Material Management</div>
+            <a class="erp-nav-link active" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="erp-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            
+            <div class="erp-nav-heading">Inventory & Stock</div>
+            <a class="erp-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item Master</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            
+            <div class="erp-nav-heading">Reports</div>
+            <a class="erp-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Purchase Reports</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+    </aside>
+
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <div class="erp-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchBox" type="search" placeholder="Global Search..." />
+            </div>
+        </header>
+
+        <main class="erp-content">
+            <div class="workflow-page-heading">
+                <div class="workflow-heading-copy">
+                    <h1>Material Issue Slips</h1>
+                    <p>Create and track material issue vouchers.</p>
+                    <div class="workflow-heading-actions">
+                        <a class="btn-primary" href="voucher-create.html?mode=issue">
+                            <i class="fa-solid fa-plus"></i> New Material Issue Slip
+                        </a>
+                    </div>
+                </div>
+                <aside class="workflow-overview-panel" data-workflow-overview="material-issue" aria-label="Material issue overview">
+                    <div class="po-overview-title">
+                        <span><strong>Material overview</strong><small>Issue voucher activity</small></span>
+                    </div>
+                    <div class="po-overview-stats">
+                        <div><strong data-overview-primary>0</strong><span>Issue vouchers</span></div>
+                        <div><strong data-overview-secondary>0</strong><span>Pending authorization</span></div>
+                    </div>
+                </aside>
+            </div>
+
+            <section class="erp-card">
+                <div class="erp-card-header">
+                    <div>
+                        <h2>Voucher Register (<span id="issueCount">0</span>)</h2>
+                        <div class="erp-tabs">
+                            <button id="tabAllIssue" class="erp-tab-btn active">All Vouchers</button>
+                            <button id="tabPendingIssue" class="erp-tab-btn">Pending Vouchers</button>
+                        </div>
+                    </div>
+                    <div class="erp-search">
+                        <input type="text" id="issueListSearch" placeholder="Filter vouchers..." />
+                    </div>
+                </div>
+                <div class="erp-card-body">
+                    <!-- All Issues List -->
+                    <div id="issueAllView" class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Voucher No.</th>
+                                    <th>Date</th>
+                                    <th>Department</th>
+                                    <th>Requested By</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="issueAllBody">
+                                <!-- Data injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pending Issues List -->
+                    <div id="issuePendingView" class="erp-table-container" hidden>
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Draft/Req No.</th>
+                                    <th>Date</th>
+                                    <th>Department</th>
+                                    <th>Requested By</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="issuePendingBody">
+                                <!-- Data injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            <p id="issueListMessage"></p>
+        </main>
+    </div>
+    <script src="../dist/env-config.bundle.js"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
+    <script src="../js/ims-store.js"></script>
+    <script src="../js/searchText.js"></script>
+    <script src="../js/header-user.js?v=20261221-header-buttons-fix"></script>
+    <script src="../js/material-issue-list.js?v=20261102-show-all-vouchers"></script>
+    <script src="../js/workflow-overview.js?v=20261101-overview-cards"></script>
+    <script src="../js/voucher-toolbar.js?v=20261102-filter-fields"></script>
+</body>
+</html>

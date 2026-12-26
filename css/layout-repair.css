@@ -1,0 +1,1971 @@
+/* Business OS – controlled layout repair layer
+   Loaded after page styles. Keeps the existing visual design and repairs
+   shared sizing, alignment, wrapping and overflow without changing behavior. */
+
+:root {
+  --layout-content-max: 100%;
+  --layout-gap: 20px;
+}
+
+/* Shared action buttons stay aligned across ERP pages. */
+.erp-page .btn,
+.erp-page .erp-btn,
+.erp-page .btn-primary,
+.erp-page .erp-btn-primary,
+.erp-page .btn-secondary,
+.erp-page .erp-btn-secondary,
+.erp-page .btn-danger,
+.erp-page .erp-btn-danger,
+.erp-page .btn-outline,
+/* Standardize all button heights to 40px across all ERP pages */
+.erp-page .erp-btn,
+.erp-page .erp-btn-primary,
+.erp-page .erp-btn-secondary,
+.erp-page .erp-btn-danger,
+.erp-page .erp-btn-outline,
+.erp-page .action-btn,
+.erp-page .page-btn,
+.erp-page .btn,
+.erp-page .btn-primary,
+.erp-page .btn-secondary,
+.erp-page .btn-danger,
+.erp-page .btn-outline,
+.dashboard-page .btn:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn:not(.dashboard-quick-btn),
+.dashboard-page .btn-primary:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-primary:not(.dashboard-quick-btn),
+.dashboard-page .btn-secondary:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-secondary:not(.dashboard-quick-btn),
+.dashboard-page .btn-danger:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-danger:not(.dashboard-quick-btn),
+.dashboard-page .btn-outline:not(.dashboard-quick-btn),
+.dashboard-page .erp-btn-outline:not(.dashboard-quick-btn) {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.erp-page .workflow-heading-actions,
+.erp-page .workflow-toolbar,
+.erp-page .erp-dialog-actions,
+.erp-page .ws-toolbar-actions,
+.erp-page .inventory-actions,
+.erp-page .filter-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: fit-content;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.erp-page .workflow-heading-actions {
+  grid-auto-columns: minmax(220px, 1fr);
+}
+
+.erp-page .workflow-toolbar {
+  grid-auto-columns: minmax(200px, 1fr);
+}
+
+.erp-page .erp-dialog-actions {
+  grid-auto-columns: minmax(120px, 1fr);
+  margin-left: auto;
+}
+
+.erp-page .ws-toolbar-actions {
+  grid-auto-columns: minmax(160px, 1fr);
+}
+
+.erp-page .inventory-actions {
+  grid-auto-columns: minmax(108px, 1fr);
+}
+
+.erp-page .filter-actions {
+  grid-auto-columns: minmax(100px, 1fr);
+}
+
+/* Shared voucher filter modal */
+/* Make #piNewBtn match standard primary button style */
+.erp-page #piNewBtn {
+  border: none;
+  background: var(--text);
+  color: var(--card);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+}
+
+.erp-page #piNewBtn:hover,
+.erp-page #piNewBtn:focus-visible {
+  background: var(--muted);
+  color: var(--card);
+}
+
+.erp-page #piNewBtn:active {
+  background: var(--card);
+  color: var(--text);
+}
+
+.erp-page .shared-voucher-filter-panel.filter-modal,
+.erp-page .filter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.erp-page .shared-voucher-filter-panel.filter-modal[hidden],
+.erp-page .filter-modal[hidden] {
+  display: none;
+}
+
+.erp-page .filter-modal.hidden {
+  display: none;
+}
+
+.erp-page .shared-voucher-native-hidden {
+  display: none !important;
+}
+
+.erp-page .shared-voucher-filter-panel .filter-dialog,
+.erp-page .filter-modal .filter-dialog {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+}
+
+.erp-page .filter-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 28px 16px;
+}
+
+.erp-page .filter-title {
+  color: #1e293b;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.erp-page .filter-subtitle {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.erp-page .filter-close-btn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #475569;
+  cursor: pointer;
+}
+
+.erp-page .filter-close-btn:hover {
+  border-color: #cbd5e1;
+  background: #eef2f7;
+  color: #1e293b;
+}
+
+/* Standardize shared voucher toolbar action buttons */
+.erp-page .shared-voucher-action {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 10px;
+  background: var(--bg-dark);
+  color: var(--text);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.erp-page .shared-voucher-action:hover {
+  background: var(--text);
+  color: var(--card);
+}
+
+.erp-page .shared-voucher-action i {
+  font-size: 1.1rem;
+}
+
+/* Ensure shared voucher toolbar has proper spacing */
+.erp-page .shared-voucher-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.erp-page .filter-divider {
+  height: 1px;
+  margin: 0 28px;
+  background: #e9edf3;
+}
+
+.erp-page .filter-dialog-body {
+  display: grid;
+  gap: 18px;
+  padding: 22px 28px 28px;
+}
+
+.erp-page .filter-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.erp-page .filter-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.erp-page .filter-field input,
+.erp-page .filter-field select {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+  border: 1px solid #d7dee8;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e293b;
+  padding: 0 12px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.erp-page .filter-field input:focus,
+.erp-page .filter-field select:focus {
+  border-color: #7aa7de;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.erp-page .filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  max-width: none;
+  gap: 10px;
+  margin-top: 4px;
+  overflow: visible;
+}
+
+.erp-page .filter-actions .page-btn {
+  min-width: 112px;
+  border: 1px solid #d7dee8;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+}
+
+.erp-page .filter-actions [data-shared-filter-apply] {
+  border-color: #2d6ca8;
+  background: #2d6ca8;
+  color: #ffffff;
+}
+
+.erp-page .filter-actions .page-btn:hover {
+  filter: brightness(0.97);
+}
+
+.erp-page .workflow-heading-actions:has(> .erp-tabs) {
+  display: block;
+  width: auto;
+  overflow: visible;
+}
+
+html {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+body.erp-page {
+  min-width: 320px;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Shared application shell */
+.erp-page .erp-sidebar,
+.dashboard-page .dashboard-sidebar {
+  width: 260px;
+  min-width: 180px;
+  max-width: 400px;
+  /* Custom resize handle is used instead of native resize */
+}
+
+.erp-page .erp-main,
+.dashboard-page .dashboard-main {
+  width: calc(100% - 260px);
+  margin-left: 260px;
+}
+
+.erp-page .erp-topbar {
+  width: 100%;
+  min-width: 0;
+  min-height: 62px;
+  flex-wrap: nowrap;
+}
+
+.erp-page .erp-search {
+  min-width: 0;
+  margin-left: 12px;
+}
+
+.dashboard-page .dashboard-search {
+  margin-left: 12px;
+}
+
+.erp-page .erp-topbar-actions {
+  flex: 0 0 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.erp-page .erp-content {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  min-width: 0;
+  padding: 24px 28px;
+  margin: 0;
+}
+
+/* Page headings: text and overview card share available width cleanly. */
+.erp-page .workflow-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 20px;
+}
+
+.erp-page .workflow-heading-copy,
+.erp-page .po-heading-copy {
+  flex: 1 1 360px;
+  min-width: 240px;
+  max-width: 760px;
+}
+
+.erp-page .workflow-heading-copy h1,
+.erp-page .po-heading-copy h1 {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.erp-page .workflow-heading-copy p,
+.erp-page .po-heading-copy p {
+  max-width: 620px;
+  line-height: 1.55;
+}
+
+.erp-page .workflow-overview-panel {
+  flex: 0 1 340px;
+  width: min(100%, 340px);
+  min-width: 240px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.erp-page .po-overview-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Cards and toolbars */
+.erp-page .erp-card {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 20px;
+  transform: none;
+}
+
+.erp-page .erp-card:hover {
+  transform: none;
+}
+
+.erp-page .erp-card-header {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.erp-page .erp-card-header > * {
+  min-width: 0;
+}
+
+.erp-page .erp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.erp-page .erp-table-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.erp-page .erp-table {
+  width: 100%;
+  border-collapse: collapse;
+  max-width: 100%;
+}
+
+.erp-page #qrFormView .qr-lines-table {
+  min-width: 1500px;
+  table-layout: auto;
+}
+
+.erp-page #qrFormView .qr-lines-table th:nth-child(1),
+.erp-page #qrFormView .qr-lines-table td:nth-child(1) { width: 6%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(2),
+.erp-page #qrFormView .qr-lines-table td:nth-child(2) { width: 5%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(3),
+.erp-page #qrFormView .qr-lines-table td:nth-child(3) { width: 10%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(4),
+.erp-page #qrFormView .qr-lines-table td:nth-child(4) { width: 10%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(5),
+.erp-page #qrFormView .qr-lines-table td:nth-child(5) { width: 4%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(6),
+.erp-page #qrFormView .qr-lines-table td:nth-child(6) { width: 7%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(7),
+.erp-page #qrFormView .qr-lines-table td:nth-child(7) { width: 7%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(8),
+.erp-page #qrFormView .qr-lines-table td:nth-child(8) { width: 6%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(9),
+.erp-page #qrFormView .qr-lines-table td:nth-child(9) { width: 6%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(10),
+.erp-page #qrFormView .qr-lines-table td:nth-child(10) { width: 5%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(11),
+.erp-page #qrFormView .qr-lines-table td:nth-child(11),
+.erp-page #qrFormView .qr-lines-table th:nth-child(12),
+.erp-page #qrFormView .qr-lines-table td:nth-child(12),
+.erp-page #qrFormView .qr-lines-table th:nth-child(13),
+.erp-page #qrFormView .qr-lines-table td:nth-child(13) { width: 6%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(14),
+.erp-page #qrFormView .qr-lines-table td:nth-child(14) { width: 8%; }
+.erp-page #qrFormView .qr-lines-table th:nth-child(15),
+.erp-page #qrFormView .qr-lines-table td:nth-child(15) { width: 8%; }
+
+.erp-page #poFormView .po-lines-table {
+  min-width: 2000px;
+  table-layout: auto;
+}
+
+.erp-page #poFormView .po-lines-table th:nth-child(1),
+.erp-page #poFormView .po-lines-table td:nth-child(1) { width: 2%; }
+.erp-page #poFormView .po-lines-table th:nth-child(2),
+.erp-page #poFormView .po-lines-table td:nth-child(2) { width: 6%; }
+.erp-page #poFormView .po-lines-table th:nth-child(3),
+.erp-page #poFormView .po-lines-table td:nth-child(3) { width: 5%; }
+.erp-page #poFormView .po-lines-table th:nth-child(4),
+.erp-page #poFormView .po-lines-table td:nth-child(4) { width: 9%; }
+.erp-page #poFormView .po-lines-table th:nth-child(5),
+.erp-page #poFormView .po-lines-table td:nth-child(5) { width: 9%; }
+.erp-page #poFormView .po-lines-table th:nth-child(6),
+.erp-page #poFormView .po-lines-table td:nth-child(6) { width: 4%; }
+.erp-page #poFormView .po-lines-table th:nth-child(7),
+.erp-page #poFormView .po-lines-table td:nth-child(7) { width: 6%; }
+.erp-page #poFormView .po-lines-table th:nth-child(8),
+.erp-page #poFormView .po-lines-table td:nth-child(8) { width: 8%; }
+.erp-page #poFormView .po-lines-table th:nth-child(9),
+.erp-page #poFormView .po-lines-table td:nth-child(9) { width: 6%; }
+.erp-page #poFormView .po-lines-table th:nth-child(10),
+.erp-page #poFormView .po-lines-table td:nth-child(10) { width: 6%; }
+.erp-page #poFormView .po-lines-table th:nth-child(11),
+.erp-page #poFormView .po-lines-table td:nth-child(11) { width: 5%; }
+.erp-page #poFormView .po-lines-table th:nth-child(12),
+.erp-page #poFormView .po-lines-table td:nth-child(12) { width: 6%; }
+.erp-page #poFormView .po-lines-table th:nth-child(13),
+.erp-page #poFormView .po-lines-table td:nth-child(13) { width: 6%; }
+.erp-page #poFormView .po-lines-table th:nth-child(14),
+.erp-page #poFormView .po-lines-table td:nth-child(14),
+.erp-page #poFormView .po-lines-table th:nth-child(15),
+.erp-page #poFormView .po-lines-table td:nth-child(15),
+.erp-page #poFormView .po-lines-table th:nth-child(16),
+.erp-page #poFormView .po-lines-table td:nth-child(16) { width: 5%; }
+.erp-page #poFormView .po-lines-table th:nth-child(17),
+.erp-page #poFormView .po-lines-table td:nth-child(17) { width: 7%; }
+
+/* Standardize all table cell heights to 58px across all ERP pages */
+.erp-page .erp-table th,
+.erp-page .erp-table td,
+.erp-page .voucher-table th,
+.erp-page .voucher-table td,
+.erp-page .table th,
+.erp-page .table td,
+.erp-page #piItemTable th,
+.erp-page #piItemTable td {
+  height: 58px;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+.erp-page #piItemTable th:first-child,
+.erp-page #piItemTable td:first-child {
+  width: 56px;
+  text-align: center;
+}
+
+/* Standardize all input/select heights in table cells to 40px */
+.erp-page .erp-table td > input,
+.erp-page .erp-table td > select,
+.erp-page .erp-table td > output,
+.erp-page .voucher-table td > input,
+.erp-page .voucher-table td > select,
+.erp-page .voucher-table td > output,
+.erp-page .table td > input,
+.erp-page .table td > select,
+.erp-page .table td > output,
+.erp-page #piItemTable td > input,
+.erp-page #piItemTable .pi-item-picker > input,
+.erp-page #piItemTable td > select,
+.erp-page #piItemTable td > output {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px !important;
+  min-height: 40px !important;
+}
+
+/* Override any page-specific form styles that might set different heights */
+.erp-page .erp-field > input,
+.erp-page .erp-field > select,
+.erp-page .erp-field > textarea {
+  height: 40px !important;
+  min-height: 40px !important;
+}
+
+/* Standardize all input/select in table cells */
+.erp-page .erp-table td > input,
+.erp-page .erp-table td > select,
+.erp-page .voucher-table td > input,
+.erp-page .voucher-table td > select,
+.erp-page .table td > input,
+.erp-page .table td > select,
+.erp-page #piItemTable td > input,
+.erp-page #piItemTable .pi-item-picker > input,
+.erp-page #piItemTable td > select {
+  padding: 0 10px !important;
+  border: 1px solid #d7dee8 !important;
+  border-radius: 8px;
+  background: #ffffff !important;
+  line-height: 1.2;
+}
+
+/* Fix arrow position in dropdowns/selects - ensure consistent positioning */
+.erp-page .erp-field select,
+.erp-page .erp-table td > select,
+.erp-page .voucher-table td > select,
+.erp-page .table td > select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 36px;
+}
+
+.erp-page #piItemTable td > input:focus,
+.erp-page #piItemTable .pi-item-picker > input:focus {
+  border-color: #7aa7de !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  outline: none;
+}
+
+.erp-page #piItemTable td > output {
+  justify-content: center;
+}
+
+.erp-page #piItemTable td[data-line-unit] {
+  text-align: center;
+}
+
+/* Material Issue Voucher Form Fields - match Request Type dropdown style */
+.erp-page .issue-voucher-card .erp-field > input,
+.erp-page .issue-voucher-card .erp-field > select,
+.erp-page .issue-voucher-card .erp-field > textarea {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  border: 1px solid #d7dee8 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  line-height: 1.2;
+  font-size: 0.9rem !important;
+  color: var(--text) !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.erp-page .issue-voucher-card .erp-field > select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 36px !important;
+}
+
+.erp-page .issue-voucher-card .erp-field > input:focus,
+.erp-page .issue-voucher-card .erp-field > select:focus,
+.erp-page .issue-voucher-card .erp-field > textarea:focus {
+  border-color: #7aa7de !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12) !important;
+  outline: none;
+}
+
+.erp-page .issue-voucher-card .erp-field > textarea {
+  min-height: 100px !important;
+  padding: 8px 10px !important;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+/* Material Issue Voucher Items Table - match Purchase Indent table styling */
+.erp-page .issue-items-card .erp-table th,
+.erp-page .issue-items-card .erp-table td {
+  height: 58px;
+  box-sizing: border-box;
+  vertical-align: middle;
+  padding: 10px 12px;
+}
+
+.erp-page .issue-items-card .erp-table th:first-child,
+.erp-page .issue-items-card .erp-table td:first-child {
+  width: 56px;
+  text-align: center;
+}
+
+.erp-page .issue-items-card .erp-table td > input,
+.erp-page .issue-items-card .erp-table td > select,
+.erp-page .issue-items-card .erp-table td > output {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  border: 1px solid #d7dee8 !important;
+  border-radius: 8px;
+  background: #ffffff !important;
+  line-height: 1.2;
+}
+
+.erp-page .issue-items-card .erp-table td > input:focus {
+  border-color: #7aa7de !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  outline: none;
+}
+
+.erp-page .issue-items-card .erp-table td > output {
+  justify-content: center;
+}
+
+.erp-page .erp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.erp-page .erp-field,
+.erp-page .form-section,
+.erp-page .form-section-body {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.erp-page #poFormView .po-supplier-field.has-vendor-details {
+  grid-column: span 2;
+}
+
+.erp-page #poFormView .po-vendor-account-details {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.erp-page #poFormView .po-vendor-account-details[hidden] {
+  display: none;
+}
+
+.erp-page #poFormView .po-vendor-account-details strong {
+  color: var(--text);
+}
+
+.erp-page #poFormView .po-vendor-account-details > span {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.erp-page input,
+.erp-page select,
+.erp-page textarea {
+  max-width: 100%;
+}
+
+/* Dashboard pages use a separate shell; keep its own grid but prevent overflow. */
+.dashboard-page {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+.dashboard-page .dashboard-main {
+  min-width: 0;
+  width: calc(100% - 260px);
+  margin-left: 260px;
+}
+
+.dashboard-page .dashboard-content {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-page .dashboard-kpis,
+.dashboard-page .dashboard-insights,
+.dashboard-page .dashboard-lists,
+.dashboard-page .dashboard-recent {
+  min-width: 0;
+}
+
+.dashboard-page .dashboard-panel,
+.dashboard-page .dashboard-kpi {
+  min-width: 0;
+}
+
+.dashboard-page .dashboard-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.dashboard-page .dashboard-table {
+  min-width: 620px;
+}
+
+@page po-order {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  body.po-printing {
+    min-width: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #10264b !important;
+  }
+
+  body.po-printing > :not(#poPrintView) {
+    display: none !important;
+  }
+
+  body.po-printing #poPrintView,
+  body.po-printing #poPrintView[hidden] {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    visibility: visible !important;
+  }
+
+  body.po-printing .po-print-document,
+  body.po-printing .po-print-document * {
+    box-sizing: border-box;
+  }
+
+  body.po-printing .po-print-document {
+    page: po-order;
+    width: 100%;
+    margin: 0;
+    color: #10264b;
+    font: 8pt/1.35 Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.po-printing .po-print-document h1,
+  body.po-printing .po-print-document h2,
+  body.po-printing .po-print-document p {
+    margin: 0;
+  }
+
+  body.po-printing .po-print-masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: 5mm;
+    margin-bottom: 3mm;
+    padding-bottom: 3mm;
+    border-bottom: 0.35mm solid #d5dfec;
+  }
+
+  body.po-printing .po-print-brand-block {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    min-width: 0;
+  }
+
+  body.po-printing .po-print-brand {
+    flex: 0 0 auto;
+    color: #123d7a;
+    font-size: 14pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  body.po-printing .po-print-brand > span {
+    color: #246bc4;
+  }
+
+  body.po-printing .po-print-title {
+    text-align: right;
+  }
+
+  body.po-printing .po-print-title h1 {
+    color: #10264b;
+    font-size: 20pt;
+    line-height: 1.1;
+    font-weight: 700;
+  }
+
+  body.po-printing .po-print-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3mm;
+    margin-bottom: 3mm;
+  }
+
+  body.po-printing .po-print-party-card,
+  body.po-printing .po-print-card {
+    min-width: 0;
+    padding: 3mm;
+    border: 0.3mm solid #d9e3f1;
+    border-radius: 2mm;
+    background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.po-printing .po-print-party-label {
+    display: inline-block;
+    margin-bottom: 1.5mm;
+    padding: 0.6mm 2mm;
+    border-radius: 1.5mm;
+    background: #123d7a;
+    color: #ffffff;
+    font-size: 7pt;
+    font-weight: 700;
+  }
+
+  body.po-printing .po-print-party-card h2 {
+    margin-bottom: 1mm;
+    color: #10264b;
+    font-size: 9pt;
+    line-height: 1.25;
+  }
+
+  body.po-printing .po-print-party-card p {
+    margin-top: 0.8mm;
+    color: #334766;
+    font-size: 7.2pt;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  body.po-printing .po-print-party-fields {
+    display: grid;
+    gap: 0.7mm;
+    margin-top: 1.5mm;
+  }
+
+  body.po-printing .po-print-orderbar {
+    display: grid;
+    grid-template-columns: 1.3fr 0.75fr 0.9fr 0.55fr;
+    overflow: hidden;
+    margin-bottom: 3mm;
+    border: 0.3mm solid #d3e2f4;
+    border-radius: 2mm;
+    background: #eaf3ff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.po-printing .po-print-orderbar > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.7mm;
+    padding: 2mm;
+    border-left: 0.3mm solid #b7cce8;
+  }
+
+  body.po-printing .po-print-orderbar > div:first-child {
+    border-left: 0;
+  }
+
+  body.po-printing .po-print-orderbar > div > span {
+    color: #526985;
+    font-size: 6.6pt;
+  }
+
+  body.po-printing .po-print-orderbar > div > strong {
+    color: #10264b;
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+
+  body.po-printing .po-print-orderbar .po-print-orderbar-main {
+    padding-left: 3mm;
+    background: #123d7a;
+  }
+
+  body.po-printing .po-print-orderbar-main > span,
+  body.po-printing .po-print-orderbar-main > strong {
+    color: #ffffff;
+  }
+
+  body.po-printing .po-print-orderbar .po-print-status {
+    align-self: flex-start;
+    padding: 0.4mm 1.2mm;
+    border-radius: 2mm;
+    background: #ffffff;
+    color: #123d7a;
+  }
+
+  body.po-printing .po-print-support {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3mm;
+    margin-bottom: 3mm;
+  }
+
+  body.po-printing .po-print-card h2 {
+    margin-bottom: 2mm;
+    color: #123d7a;
+    font-size: 8.5pt;
+    line-height: 1.2;
+  }
+
+  body.po-printing .po-print-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.3mm 3mm;
+  }
+
+  body.po-printing .po-print-field {
+    display: grid;
+    grid-template-columns: minmax(17mm, 0.95fr) 1.5mm minmax(0, 1.2fr);
+    min-width: 0;
+    gap: 0.6mm;
+    color: #334766;
+    font-size: 6.8pt;
+    line-height: 1.25;
+  }
+
+  body.po-printing .po-print-field > strong {
+    color: #10264b;
+    font-weight: 600;
+  }
+
+  body.po-printing .po-print-field > span:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  body.po-printing .po-print-party-fields .po-print-field {
+    grid-template-columns: 12mm 1.5mm minmax(0, 1fr);
+    font-size: 6.6pt;
+  }
+
+  body.po-printing .po-print-address-body {
+    display: grid;
+    gap: 1.5mm;
+  }
+
+  body.po-printing .po-print-address-body > div {
+    display: grid;
+    grid-template-columns: 17mm minmax(0, 1fr);
+    gap: 2mm;
+    color: #334766;
+    font-size: 7pt;
+    line-height: 1.3;
+  }
+
+  body.po-printing .po-print-address-body strong {
+    color: #10264b;
+    font-weight: 600;
+  }
+
+  body.po-printing .po-print-table {
+    width: 100%;
+    margin: 0 0 3mm;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 7.2pt;
+    line-height: 1.25;
+  }
+
+  body.po-printing .po-print-table .po-col-sno { width: 5%; }
+  body.po-printing .po-print-table .po-col-code { width: 10%; }
+  body.po-printing .po-print-table .po-col-description { width: 28%; }
+  body.po-printing .po-print-table .po-col-qty { width: 6%; }
+  body.po-printing .po-print-table .po-col-uom { width: 6%; }
+  body.po-printing .po-print-table .po-col-rate { width: 11%; }
+  body.po-printing .po-print-table .po-col-cgst,
+  body.po-printing .po-print-table .po-col-sgst,
+  body.po-printing .po-print-table .po-col-igst { width: 8%; }
+  body.po-printing .po-print-table .po-col-amount { width: 10%; }
+
+  body.po-printing .po-print-table th,
+  body.po-printing .po-print-table td {
+    padding: 1.7mm 1.2mm;
+    border: 0.25mm solid #d5dfec;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  body.po-printing .po-print-table th {
+    background: #123d7a;
+    color: #ffffff;
+    font-size: 7pt;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  body.po-printing .po-print-table th:first-child,
+  body.po-printing .po-print-table td:first-child,
+  body.po-printing .po-print-table th:nth-child(4),
+  body.po-printing .po-print-table td:nth-child(4),
+  body.po-printing .po-print-table th:nth-child(5),
+  body.po-printing .po-print-table td:nth-child(5) {
+    text-align: center;
+  }
+
+  body.po-printing .po-print-table tbody tr:nth-child(even) {
+    background: #f6f9fd;
+  }
+
+  body.po-printing .po-print-table .numeric {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.po-printing .po-print-tax-cell > span,
+  body.po-printing .po-print-tax-cell > small {
+    display: block;
+  }
+
+  body.po-printing .po-print-tax-cell > small {
+    color: #526985;
+    font-size: 6.2pt;
+    line-height: 1.2;
+  }
+
+  body.po-printing .po-print-table .po-print-description > span,
+  body.po-printing .po-print-table .po-print-description > small {
+    display: block;
+  }
+
+  body.po-printing .po-print-table .po-print-description > small {
+    margin-top: 0.8mm;
+    color: #526985;
+    font-size: 6.2pt;
+    line-height: 1.2;
+  }
+
+  body.po-printing .po-print-bottom {
+    display: flex;
+    justify-content: flex-end;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.po-printing .po-print-words {
+    display: grid;
+    gap: 1.5mm;
+    margin-top: 0.8mm;
+    padding-top: 1.8mm;
+    border-top: 0.25mm solid #b7cce8;
+    overflow-wrap: anywhere;
+  }
+
+  body.po-printing .po-print-words strong {
+    color: #526985;
+    font-size: 7pt;
+  }
+
+  body.po-printing .po-print-words span {
+    color: #10264b;
+    font-size: 7.2pt;
+    font-weight: 600;
+  }
+
+  body.po-printing .po-print-totals {
+    display: grid;
+    gap: 1.4mm;
+    width: 68mm;
+    padding: 3mm;
+    border: 0.3mm solid #d3e2f4;
+    border-radius: 2mm;
+    background: #eaf3ff;
+    font-size: 7.2pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.po-printing .po-print-totals h2 {
+    margin-bottom: 0.5mm;
+    color: #123d7a;
+    font-size: 8.5pt;
+  }
+
+  body.po-printing .po-print-totals > div:not(.po-print-words) {
+    display: flex;
+    justify-content: space-between;
+    gap: 3mm;
+  }
+
+  body.po-printing .po-print-totals > div:not(.po-print-words) > span {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.po-printing .po-print-totals .po-print-total {
+    margin: 1mm -1.5mm -1.5mm;
+    padding: 2mm 1.5mm;
+    border-radius: 1.5mm;
+    background: #123d7a;
+    color: #ffffff;
+    font-size: 8pt;
+  }
+
+  body.po-printing .po-print-totals .po-print-total > span {
+    color: #ffffff;
+  }
+
+  body.po-printing .po-print-terms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3mm;
+    margin-top: 3mm;
+  }
+
+  body.po-printing .po-print-terms ol {
+    display: grid;
+    gap: 1mm;
+    padding-left: 4mm;
+    color: #334766;
+    font-size: 7pt;
+    line-height: 1.3;
+  }
+
+  body.po-printing .po-print-notes p {
+    color: #334766;
+    font-size: 7.2pt;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  body.po-printing .po-print-signature {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 5mm;
+    margin-top: 5mm;
+    padding: 0 0 0 3mm;
+    border-left: 1mm solid #246bc4;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.po-printing .po-print-signature > div:first-child {
+    display: grid;
+    gap: 0.8mm;
+    min-width: 0;
+    font-size: 7pt;
+  }
+
+  body.po-printing .po-print-signature-line {
+    width: 32mm;
+    height: 8mm;
+    margin-top: 1mm;
+    border-bottom: 0.3mm solid #7184a0;
+  }
+
+  body.po-printing .po-print-signature > div:first-child > span:last-child {
+    color: #526985;
+  }
+
+  body.po-printing .po-print-generated {
+    color: #526985;
+    font-size: 6.6pt;
+    text-align: right;
+  }
+
+  body.po-printing .po-print-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4mm;
+    padding-top: 2mm;
+    border-top: 0.3mm solid #d5dfec;
+    color: #526985;
+    font-size: 6.5pt;
+  }
+
+  body.po-printing .po-print-document tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.po-printing .po-print-table thead {
+    display: table-header-group;
+  }
+
+  body.po-printing .po-print-document h1,
+  body.po-printing .po-print-document h2,
+  body.po-printing .po-print-document p,
+  body.po-printing .po-print-document li {
+    orphans: 2;
+    widows: 2;
+  }
+
+  .inventory-page .erp-sidebar,
+  .inventory-page .erp-topbar,
+  .inventory-page .workflow-page-heading,
+  .inventory-page .inventory-toolbar,
+  .inventory-page .inventory-card-header,
+  .inventory-page .inventory-card-footer,
+  .inventory-page .filter-modal {
+    display: none !important;
+  }
+
+  .inventory-page .erp-main {
+    width: 100%;
+    margin: 0;
+  }
+
+  .inventory-page .erp-content {
+    padding: 0;
+  }
+
+  .inventory-page .inventory-card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .inventory-page .inventory-table-wrapper {
+    overflow: visible;
+  }
+
+  .inventory-page .inventory-table {
+    width: 100%;
+    min-width: 100%;
+    font-size: 9pt;
+  }
+
+  .inventory-page.print-selected-only .inventory-table tbody tr:not(.print-selected) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .erp-page .erp-content {
+    padding: 20px;
+  }
+
+  .erp-page .workflow-page-heading {
+    gap: 16px;
+  }
+
+  .erp-page .workflow-overview-panel {
+    flex-basis: 300px;
+  }
+}
+
+@media (max-width: 920px) {
+  .erp-page .erp-sidebar {
+    transform: translateX(-100%);
+    width: 220px;
+  }
+
+  .erp-page .erp-main {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .erp-page .erp-topbar {
+    padding: 10px 16px;
+  }
+
+  .erp-page .erp-content {
+    padding: 18px 16px;
+  }
+
+  .erp-page .workflow-page-heading {
+    flex-wrap: wrap;
+  }
+
+  .erp-page .workflow-heading-copy,
+  .erp-page .po-heading-copy {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .erp-page .workflow-overview-panel {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .dashboard-page .dashboard-main {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .erp-page #poFormView .po-supplier-field.has-vendor-details {
+    grid-column: 1 / -1;
+  }
+
+  .erp-page .shared-voucher-filter-panel.filter-modal,
+  .erp-page .filter-modal {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .erp-page .shared-voucher-filter-panel .filter-dialog,
+  .erp-page .filter-modal .filter-dialog {
+    max-height: calc(100vh - 24px);
+    border-radius: 16px;
+  }
+
+  .erp-page .filter-dialog-header {
+    padding: 18px 18px 14px;
+  }
+
+  .erp-page .filter-divider {
+    margin: 0 18px;
+  }
+
+  .erp-page .filter-dialog-body {
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .erp-page .filter-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .erp-page .filter-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .erp-page .filter-actions .page-btn {
+    width: 100%;
+  }
+
+  .erp-page .workflow-heading-copy {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .erp-page .workflow-heading-actions {
+    width: 100%;
+  }
+
+  .erp-page .erp-topbar {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .erp-page .erp-topbar-actions {
+    gap: 4px;
+  }
+
+  .erp-page .erp-date {
+    padding: 6px;
+    font-size: 0.78rem;
+  }
+
+  .erp-page .erp-content {
+    padding: 14px 12px;
+  }
+
+  .erp-page .workflow-page-heading {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .erp-page .workflow-heading-copy,
+  .erp-page .po-heading-copy {
+    min-width: 0;
+  }
+
+  .erp-page .workflow-heading-copy h1,
+  .erp-page .po-heading-copy h1 {
+    font-size: 1.5rem;
+  }
+
+  .erp-page .erp-card {
+    padding: 12px;
+  }
+
+  .erp-page .erp-card-header {
+    align-items: flex-start;
+  }
+
+  .erp-page .erp-card-header .erp-search {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  .erp-page .po-overview-stats {
+    gap: 10px;
+  }
+
+  .dashboard-page .dashboard-content {
+    padding: 14px 12px;
+  }
+}
+
+/* Warehouse Stock dashboard */
+.erp-page.warehouse-stock-page .warehouse-page-heading {
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-page-heading h1 {
+  font-size: 1.75rem;
+  margin: 0 0 4px;
+}
+
+.erp-page.warehouse-stock-page .workflow-heading-actions {
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi > i {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: var(--bg-dark);
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi div {
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.erp-page.warehouse-stock-page .warehouse-kpi-alert > i {
+  color: #b91c1c;
+  background: #fff1f2;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card {
+  border-radius: 14px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-card-header {
+  align-items: center;
+  padding: 16px 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 560px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar .erp-search {
+  flex: 1 1 280px;
+  max-width: 360px;
+  min-height: 38px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar select,
+.erp-page.warehouse-stock-page .warehouse-toolbar button {
+  min-height: 38px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-toolbar select {
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-card-body {
+  padding: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-table {
+  min-width: 760px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-table th {
+  padding: 12px 14px;
+  background: var(--bg-light);
+  white-space: nowrap;
+}
+
+.erp-page.warehouse-stock-page .warehouse-inventory-card .erp-table td {
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+
+.erp-page.warehouse-stock-page .item-name,
+.erp-page.warehouse-stock-page .item-code {
+  display: block;
+}
+
+.erp-page.warehouse-stock-page .item-name {
+  font-weight: 600;
+}
+
+.erp-page.warehouse-stock-page .item-code {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.erp-page.warehouse-stock-page .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.erp-page.warehouse-stock-page .badge.in {
+  color: #047857;
+  background: #dcfce7;
+}
+
+.erp-page.warehouse-stock-page .badge.low {
+  color: #b45309;
+  background: #fffbeb;
+}
+
+.erp-page.warehouse-stock-page .badge.out {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.erp-page.warehouse-stock-page .icon-btn {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
+.erp-page.warehouse-stock-page .warehouse-result-count {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights .erp-card {
+  border-radius: 14px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights .erp-card-header {
+  padding: 14px 18px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insights .erp-card-header h2 {
+  font-size: 1rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-insight-count,
+.erp-page.warehouse-stock-page #stockOverviewPeriod {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-card-body,
+.erp-page.warehouse-stock-page .warehouse-overview .erp-card-body {
+  padding: 0 18px 18px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-table {
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-table th,
+.erp-page.warehouse-stock-page .warehouse-low-stock .erp-table td {
+  padding: 10px 12px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-chart {
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-bar {
+  height: 100%;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-bar span {
+  width: min(44px, 70%);
+  min-height: 8px;
+  border-radius: 6px 6px 2px 2px;
+  background: #60a5fa;
+}
+
+.erp-page.warehouse-stock-page .warehouse-overview-bar small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.erp-page.warehouse-stock-page #stockDialog {
+  width: min(760px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+.erp-page.warehouse-stock-page #stockDialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.erp-page.warehouse-stock-page #stockDialog .erp-card-header,
+.erp-page.warehouse-stock-page #stockDialog .erp-card-body {
+  padding: 18px 20px;
+}
+
+.erp-page.warehouse-stock-page #stockDialog .erp-dialog-actions {
+  gap: 10px;
+  margin-top: 18px;
+}
+
+@media (max-width: 1100px) {
+  .erp-page.warehouse-stock-page .warehouse-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 920px) {
+  .erp-page.warehouse-stock-page .warehouse-insights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-toolbar {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .erp-page.warehouse-stock-page .warehouse-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-toolbar .erp-search,
+  .erp-page.warehouse-stock-page .warehouse-toolbar select,
+  .erp-page.warehouse-stock-page .warehouse-toolbar button {
+    width: 100%;
+    max-width: none;
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-inventory-card .erp-card-header {
+    align-items: stretch;
+  }
+
+  .erp-page.warehouse-stock-page .warehouse-result-count {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@page rfq-voucher {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
+@media print {
+  body.rfq-printing {
+    page: rfq-voucher;
+    min-width: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    color: #10264b !important;
+    font: 8pt/1.3 Arial, sans-serif;
+  }
+
+  body.rfq-printing .erp-sidebar,
+  body.rfq-printing .erp-topbar,
+  body.rfq-printing .workflow-page-heading,
+  body.rfq-printing #rfqAllView,
+  body.rfq-printing #rfqPendingView {
+    display: none !important;
+  }
+
+  body.rfq-printing .erp-main {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+  }
+
+  body.rfq-printing .erp-content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  body.rfq-printing #rfqFormView {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #ffffff;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.rfq-printing #rfqFormView > .erp-card-header {
+    min-height: 0;
+    padding: 0 0 3mm;
+    border-bottom: 0.3mm solid #d5dfec;
+  }
+
+  body.rfq-printing #rfqFormView > .erp-card-header h2 {
+    color: #10264b;
+    font-size: 15pt;
+  }
+
+  body.rfq-printing #rfqFormView > .erp-card-header > div {
+    display: none;
+  }
+
+  body.rfq-printing #rfqFormView .erp-card-body {
+    padding: 3mm 0 0;
+  }
+
+  body.rfq-printing #rfqFormView .erp-form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3mm;
+    margin-bottom: 3mm;
+  }
+
+  body.rfq-printing #rfqFormView .erp-field label {
+    margin-bottom: 0.5mm;
+    color: #526985;
+    font-size: 7pt;
+  }
+
+  body.rfq-printing #rfqFormView .erp-field input {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #10264b;
+    font: inherit;
+  }
+
+  body.rfq-printing #rfqFormView .erp-card {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  body.rfq-printing #rfqFormView .erp-card-header {
+    min-height: 0;
+    padding: 0 0 2mm;
+  }
+
+  body.rfq-printing #rfqFormView .erp-card-header h2 {
+    color: #123d7a;
+    font-size: 10pt;
+  }
+
+  body.rfq-printing #rfqFormView .erp-table-container {
+    max-width: none;
+    overflow: visible;
+  }
+
+  body.rfq-printing #rfqFormView .erp-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 7pt;
+  }
+
+  body.rfq-printing #rfqFormView .erp-table th,
+  body.rfq-printing #rfqFormView .erp-table td {
+    padding: 1.5mm 1mm;
+    border: 0.2mm solid #d5dfec;
+    overflow-wrap: anywhere;
+  }
+
+  body.rfq-printing #rfqFormView .erp-table th {
+    background: #eef3f8 !important;
+    color: #10264b;
+  }
+
+  body.rfq-printing #rfqFormView .erp-table input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #10264b;
+    font: inherit;
+  }
+
+  body.rfq-printing #rfqFormView .voucher-empty-line,
+  body.rfq-printing #rfqMessage {
+    display: none !important;
+  }
+
+  body.rfq-printing #rfqFormView tr,
+  body.rfq-printing #rfqFormView th {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

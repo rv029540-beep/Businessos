@@ -1,0 +1,10 @@
+#piItemTable {
+  min-width: 720px;
+  table-layout: auto;
+}
+
+#piItemTable .pi-column-number { width: 4%; }
+#piItemTable .pi-column-description { width: 34%; }
+#piItemTable .pi-column-unit { width: 12%; }
+#piItemTable .pi-column-quantity { width: 24%; }
+#piItemTable .pi-column-stock { width: 26%; }

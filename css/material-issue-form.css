@@ -1,0 +1,115 @@
+.issue-voucher-page-heading {
+  align-items: center;
+}
+
+.issue-voucher-page-heading > .btn-secondary {
+  flex: 0 0 auto;
+}
+
+.issue-voucher-card .erp-card-header,
+.issue-items-card .erp-card-header {
+  gap: 16px;
+}
+
+.issue-voucher-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.issue-voucher-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px 24px;
+}
+
+.issue-voucher-card .erp-field {
+  min-width: 0;
+  gap: 6px;
+}
+
+.issue-voucher-card .erp-field > label {
+  color: #4b5563;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.issue-voucher-card .erp-field > input,
+.issue-voucher-card .erp-field > select,
+.issue-voucher-card .erp-field > textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #c9cdd2;
+  border-radius: 4px;
+  background: #fff;
+  color: #555;
+  font-size: 1rem;
+}
+
+.issue-voucher-card .erp-field > input:focus,
+.issue-voucher-card .erp-field > select:focus,
+.issue-voucher-card .erp-field > textarea:focus {
+  border-color: #4385b5;
+  box-shadow: 0 0 0 2px rgb(67 133 181 / 12%);
+}
+
+.issue-voucher-card .issue-voucher-field--required > input,
+.issue-voucher-card .issue-voucher-field--required > select {
+  border-left: 3px solid #ed8585;
+}
+
+.issue-voucher-card .issue-voucher-narration {
+  grid-column: span 2;
+}
+
+.issue-voucher-card .issue-voucher-narration > textarea {
+  min-height: 162px;
+  resize: vertical;
+}
+
+.issue-items-card .erp-table-container {
+  overflow-x: auto;
+}
+
+.issue-items-card .erp-table {
+  min-width: unset;
+  width: 100%;
+}
+
+.issue-items-card #voucherStatus:empty {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .issue-voucher-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .issue-voucher-page-heading,
+  .issue-voucher-card .erp-card-header,
+  .issue-items-card .erp-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .issue-voucher-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .issue-voucher-card .issue-voucher-narration {
+    grid-column: auto;
+  }
+
+  .issue-voucher-actions {
+    justify-content: flex-start;
+  }
+}

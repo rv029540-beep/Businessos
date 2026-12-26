@@ -1,0 +1,75 @@
+/* Stock Ledger page styles
+   HTML: html/stock-ledger.html
+   Purpose: page-specific heading and stock-view tab layout.
+*/
+
+.erp-page.stock-ledger-page .stock-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  margin: 0 0 20px;
+}
+
+.erp-page.stock-ledger-page .stock-page-header-copy {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.erp-page.stock-ledger-page .stock-page-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.erp-page.stock-ledger-page .stock-page-header p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.erp-page.stock-ledger-page .stock-page-header .btn-secondary {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.erp-page.stock-ledger-page .stock-view-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 20px;
+}
+
+.erp-page.stock-ledger-page .stock-view-tabs .erp-tab-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .erp-page.stock-ledger-page .stock-page-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .erp-page.stock-ledger-page .stock-page-header .btn-secondary {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0;
+  }
+
+  .erp-page.stock-ledger-page .stock-view-tabs {
+    flex-wrap: wrap;
+  }
+
+  .erp-page.stock-ledger-page .stock-view-tabs .erp-tab-btn {
+    flex: 1 1 150px;
+    justify-content: center;
+  }
+}

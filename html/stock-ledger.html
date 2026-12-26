@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://*.supabase.co; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; font-src 'self' data:; frame-src 'none'; object-src 'none'">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Ledger | Business OS</title>
+    <link rel="stylesheet" href="../css/common-erp.css?v=20261103-glass-ui" />
+    <link rel="stylesheet" href="../css/components.css?v=20261216-layout-repair" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="../css/layout-repair.css?v=20261226-adaptive-columns" />
+    <link rel="stylesheet" href="../css/pages/stock-ledger.css?v=20261217-stock-ledger" />
+</head>
+<body class="erp-page stock-ledger-page">
+    <aside class="erp-sidebar" id="erpSidebar">
+        <a class="erp-brand" href="dashboard.html">
+            <span class="erp-brand-mark">B.</span>
+            <span><strong>Business OS</strong><small>Warehouse & Purchase</small></span>
+        </a>
+        <nav class="erp-nav">
+            <a class="erp-nav-link" href="dashboard.html"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+            
+            <div class="erp-nav-heading">Purchase Process</div>
+            <a class="erp-nav-link" href="purchase-indent.html"><i class="fa-solid fa-file-circle-plus"></i><span>Purchase Indent</span></a>
+            <a class="erp-nav-link" href="request-for-quotation.html"><i class="fa-solid fa-file-signature"></i><span>Request for quotation</span></a>
+            <a class="erp-nav-link" href="quotation-receive.html"><i class="fa-solid fa-file-circle-check"></i><span>Quotation Receive</span></a>
+            <a class="erp-nav-link" href="purchase-order-creation.html"><i class="fa-solid fa-cart-shopping"></i><span>Purchase Orders</span></a>
+            <a class="erp-nav-link" href="material-receipt-note.html"><i class="fa-solid fa-boxes-packing"></i><span>Material receipt note</span></a>
+            
+            <div class="erp-nav-heading">Material Management</div>
+            <a class="erp-nav-link" href="material-issue-list.html"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Material Issue Slip</span></a>
+            <a class="erp-nav-link" href="material-authorize.html"><i class="fa-solid fa-circle-check"></i><span>Material Authorization</span></a>
+            
+            <div class="erp-nav-heading">Inventory & Stock</div>
+            <a class="erp-nav-link" href="item-master.html"><i class="fa-solid fa-cubes"></i><span>Item Master</span></a>
+            <a class="erp-nav-link active" data-sidebar-stock-view="ledger" href="stock-ledger.html"><i class="fa-solid fa-chart-column"></i><span>Stock Ledger</span></a>
+            <a class="erp-nav-link" data-sidebar-stock-view="warehouse" href="stock-ledger.html#warehouse-stock"><i class="fa-solid fa-warehouse"></i><span>Warehouse Stock</span></a>
+            
+            <div class="erp-nav-heading">Reports</div>
+            <a class="erp-nav-link" href="registers.html"><i class="fa-solid fa-chart-line"></i><span>Purchase Reports</span></a>
+            <a class="erp-nav-link" href="stock-ledger.html"><i class="fa-solid fa-boxes-stacked"></i><span>Inventory Reports</span></a>
+        </nav>
+    </aside>
+
+    <div class="erp-main">
+        <header class="erp-topbar">
+            <div class="erp-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchBox" type="search" placeholder="Global Search..." />
+            </div>
+        </header>
+
+        <main class="erp-content">
+            <div class="stock-page-header">
+                <div class="stock-page-header-copy">
+                    <h1 id="stockPageTitle">Stock Ledger</h1>
+                    <p id="stockPageDescription">Detailed movement history for items including receipts and issues.</p>
+                </div>
+                <a href="dashboard.html" class="btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i> Dashboard
+                </a>
+            </div>
+
+            <div class="erp-tabs stock-view-tabs">
+                <a class="erp-tab-btn" data-stock-view="ledger" href="stock-ledger.html">Stock Ledger</a>
+                <a class="erp-tab-btn" data-stock-view="warehouse" href="stock-ledger.html#warehouse-stock">Warehouse Stock</a>
+            </div>
+
+            <div id="stockLedgerView">
+            <div>
+                <!-- Filter Section -->
+                <section class="erp-card">
+                    <div class="erp-card-header">
+                        <h2>Stock Filter</h2>
+                    </div>
+                    <div class="erp-card-body">
+                        <form id="stockLedgerForm" class="erp-form-grid">
+                            <div class="erp-field">
+                                <label for="ledgerItemSearch">Item Search</label>
+                                <input id="ledgerItemSearch" type="search" list="ledgerItemOptions" placeholder="Type item name or code" autocomplete="off" required />
+                                <datalist id="ledgerItemOptions"></datalist>
+                            </div>
+                            <div class="erp-field">
+                                <label for="ledgerDateOption">Date Range</label>
+                                <select id="ledgerDateOption">
+                                    <option value="as-on-date" selected>As on date</option>
+                                    <option value="current-month">Current month</option>
+                                    <option value="previous-month">Previous month</option>
+                                    <option value="current-week">Current week</option>
+                                    <option value="previous-week">Previous week</option>
+                                    <option value="today">Today</option>
+                                    <option value="current-year">Current year</option>
+                                    <option value="previous-year">Previous year</option>
+                                    <option value="current-financial-year">Current Financial Year</option>
+                                    <option value="previous-financial-year">Previous Financial Year</option>
+                                    <option value="yesterday">Yesterday</option>
+                                    <option value="current-quarter">Current Quarter</option>
+                                    <option value="previous-quarter">Previous Quarter</option>
+                                </select>
+                            </div>
+                            <div class="erp-field">
+                                <label for="ledgerFromDate">Start Date</label>
+                                <input id="ledgerFromDate" type="date" disabled />
+                            </div>
+                            <div class="erp-field">
+                                <label for="ledgerToDate">End Date</label>
+                                <input id="ledgerToDate" type="date" disabled />
+                            </div>
+                            <div class="erp-field">
+                                <button id="showLedgerBtn" class="btn-primary" type="submit">Generate Ledger</button>
+                            </div>
+                        </form>
+                        <p id="ledgerMessage"></p>
+                    </div>
+                </section>
+
+                <!-- Department / Quick Select -->
+                <div>
+                    <section class="erp-card">
+                        <div class="erp-card-header">
+                            <h2>Departments</h2>
+                        </div>
+                        <div class="erp-card-body" id="ledgerDepartmentList">
+                            <!-- Injected by stock-ledger.js -->
+                        </div>
+                    </section>
+                    <section class="erp-card">
+                        <div class="erp-card-header">
+                            <h2>Quick Items</h2>
+                        </div>
+                        <div class="erp-card-body" id="ledgerDepartmentItems">
+                            <!-- Injected by stock-ledger.js -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <section id="ledgerResult" class="erp-card" hidden>
+                <div class="erp-card-header">
+                    <div>
+                        <h2 id="selectedItemName">Item Name</h2>
+                        <span id="selectedItemMeta" class="status-badge status-neutral">Item Code</span>
+                    </div>
+                    <button id="printLedgerBtn" class="btn-secondary" type="button"><i class="fa-solid fa-print"></i> Print Ledger</button>
+                </div>
+                <div class="erp-card-body">
+                    <!-- Summary KPI Cards -->
+                    <div>
+                        <div class="erp-card">
+                            <span>Opening Balance</span>
+                            <strong id="openingBalance">0</strong>
+                        </div>
+                        <div class="erp-card">
+                            <span>Total Received</span>
+                            <strong id="totalIn">0</strong>
+                        </div>
+                        <div class="erp-card">
+                            <span>Total Issued</span>
+                            <strong id="totalOut">0</strong>
+                        </div>
+                        <div class="erp-card">
+                            <span>Current Stock</span>
+                            <strong id="currentBalance">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date</th>
+                                    <th>Voucher No.</th>
+                                    <th>Activity</th>
+                                    <th>Warehouse / Location</th>
+                                    <th>In</th>
+                                    <th>Out</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerRows">
+                                <!-- Injected by stock-ledger.js -->
+                            </tbody>
+                        </table>
+                        <div id="ledgerEmptyState" hidden>
+                            No stock movements found for this item in the selected date range.
+                                        </div>
+                                    </div>
+                    <p>
+                        IN is derived from Material Receipt Notes. OUT is derived from approved Material Issue Vouchers.
+                    </p>
+                            </div>
+            </section>
+            </div>
+
+            <section id="warehouseStockView" class="erp-card" hidden>
+                <div class="erp-card-header">
+                    <div>
+                        <h2>Warehouse Stock by Department</h2>
+                        <p>Item balances grouped by warehouse and the department/category saved in Item Master.</p>
+                    </div>
+                    <button id="downloadWarehouseStockCsv" class="btn-secondary" type="button">
+                        <i class="fa-solid fa-file-csv" aria-hidden="true"></i> Download CSV
+                    </button>
+                </div>
+                <div class="erp-card-body">
+                    <div class="erp-form-grid">
+                        <div class="erp-field">
+                            <label for="warehouseStockWarehouse">Warehouse</label>
+                            <select id="warehouseStockWarehouse">
+                                <option value="">All warehouses</option>
+                            </select>
+                        </div>
+                        <div class="erp-field">
+                            <label for="warehouseStockDepartment">Department</label>
+                            <select id="warehouseStockDepartment">
+                                <option value="">All departments</option>
+                            </select>
+                        </div>
+                        <div class="erp-field">
+                            <label>Displayed stock</label>
+                            <strong id="warehouseStockSummary">0 stock rows</strong>
+                        </div>
+                    </div>
+                    <p id="warehouseStockMessage" role="status" aria-live="polite">
+                        Warehouse balances use received quantities minus approved issues. Opening balances without a warehouse are shown as Unassigned warehouse.
+                    </p>
+                    <div class="erp-table-container">
+                        <table class="erp-table">
+                            <thead>
+                                <tr>
+                                    <th>Warehouse</th>
+                                    <th>Department</th>
+                                    <th>Item Name</th>
+                                    <th>Item Code</th>
+                                    <th>Unit</th>
+                                    <th>Stock Quantity</th>
+                                    <th>Opening Stock Assignment</th>
+                                </tr>
+                            </thead>
+                            <tbody id="warehouseStockRows"></tbody>
+                        </table>
+                    </div>
+                    <p id="warehouseAssignmentStatus" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="../dist/env-config.bundle.js"></script>
+    <script src="../dist/supabase-runtime.bundle.js?v=20261218-supabase-auth"></script>
+    <script src="../js/ims-store.js"></script>
+    <script src="../js/searchText.js"></script>
+    <script src="../js/header-user.js?v=20261221-header-buttons-fix"></script>
+    <script src="../js/warehouse-stock-report.js?v=20261103-warehouse-stock"></script>
+    <script src="../js/stock-ledger.js?v=20261103-warehouse-stock"></script>
+</body>
+</html>

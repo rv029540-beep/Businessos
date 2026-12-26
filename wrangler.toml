@@ -1,0 +1,7 @@
+name = "businessos"
+workers_dev = false
+# Build output directory for Cloudflare Pages
+# The `build` script creates the `public/` directory with static assets
+[pages]
+  # Directory with your assets built by `npm run build`
+  build_dir = "public"

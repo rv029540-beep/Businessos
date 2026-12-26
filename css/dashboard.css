@@ -1,0 +1,296 @@
+/* Dashboard - Matrix Airline & Unslop Redesign with Floating Orbit, Cards, and Bento Effects */
+:root {
+  --bg: #090d16;
+  --text: #f8fafc;
+  --muted: #64748b;
+  --border: #1e293b;
+  --card: #0f172a;
+  --bg-light: #1e293b;
+  --bg-dark: #0b0f19;
+  --accent: #38bdf8;
+  --accent-warm: #f97316;
+  --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+  --transition-fast: 0.2s ease;
+  --transition-medium: 0.4s ease;
+}
+
+/* ---------- Global Effects ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body.dashboard-page {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Layered background waves */
+body.dashboard-page::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(249, 115, 22, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 30% at 60% 20%, rgba(129, 134, 250, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.dashboard-page::after {
+  content: '';
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+/* Split screen effect */
+.split-screen {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg) 100%);
+  z-index: 1;
+  overflow: hidden;
+}
+
+.split-screen::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    repeating-conic-gradient(from 0deg, transparent, transparent 45deg, rgba(56, 189, 248, 0.1) 45deg, rgba(56, 189, 248, 0.1) 90deg);
+  animation: splitRotate 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes splitRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Slide dashboard transitions */
+.slide-in {
+  animation: slideIn 0.6s var(--transition-fast) forwards;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Globe spin effect */
+.globe-spin {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--accent), var(--accent-warm), #a78bfa, #f472b6, var(--accent));
+  animation: globeRotate 3s linear infinite;
+  display: grid; place-items: center;
+}
+
+.globe-spin i {
+  font-size: 1.2rem;
+  color: #fff;
+}
+
+@keyframes globeRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Beam effect */
+.beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: beamShine 3s ease-in-out infinite;
+}
+
+@keyframes beamShine {
+  0%, 100% { opacity: 0.3; transform: translateX(-100%); }
+  50% { opacity: 1; transform: translateX(100%); }
+}
+
+/* Grid layout */
+.grid-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+/* Load in sequence */
+.load-sequence > * {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: loadSequence 0.5s var(--transition-fast) forwards;
+}
+
+.load-sequence > *:nth-child(1) { animation-delay: 0s; }
+.load-sequence > *:nth-child(2) { animation-delay: 0.1s; }
+.load-sequence > *:nth-child(3) { animation-delay: 0.2s; }
+.load-sequence > *:nth-child(4) { animation-delay: 0.3s; }
+.load-sequence > *:nth-child(5) { animation-delay: 0.4s; }
+.load-sequence > *:nth-child(6) { animation-delay: 0.5s; }
+
+@keyframes loadSequence {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Layered waves */
+.layered-waves {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30%;
+  background: 
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 10C14.5 10 4 24.5 4 40.5S14.5 56 30 56S56 41.5 56 25.5S41.5 10 30 10Z' fill='%2338BDF8' /%3E%3C/svg%3E") repeat;
+  background-size: 200px 200px;
+  overflow: hidden;
+}
+
+.layered-waves::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  right: -10px;
+  bottom: -10px;
+  background: 
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 255, 255, 0.1) 2px,
+      rgba(255, 255, 255, 0.1) 4px
+    );
+  animation: waveMove 20s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes waveMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-200px); }
+}
+
+/* Bento build layout */
+.bento-grid {
+  display: grid;
+  grid-template-areas:
+    'header header'
+    'sidebar content'
+    'footer footer';
+  gap: 16px;
+}
+
+.bento-header { grid-area: header; }
+.bento-sidebar { grid-area: sidebar; }
+.bento-content { grid-area: content; }
+.bento-footer { grid-area: footer; }
+
+/* Floating UI Card */
+.floating-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 16px 0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.floating-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.floating-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+}
+
+.floating-card:hover::before {
+  opacity: 1;
+}
+
+.floating-card.kpi-blue { border-left: 4px solid var(--accent); }
+.floating-card.kpi-sky { border-left: 4px solid #6366f1; }
+.floating-card.kpi-violet { border-left: 4px solid #8b5cf6; }
+.floating-card.kpi-orange { border-left: 4px solid #f97316; }
+.floating-card.kpi-amber { border-left: 4px solid #f59e0b; }
+.floating-card.kpi-green { border-left: 4px solid #10b981; }
+.floating-card.kpi-red { border-left: 4px solid #ef4444; }
+
+/* Process step glow */
+.process-step.active {
+  border-left-color: var(--accent);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+}
+
+/* Responsive adjustments */
+@media (max-width: 920px) {
+  .dashboard-main {
+    margin-left: 0;
+  }
+  
+  .dashboard-kpis { grid-template-columns: 1fr 1fr; }
+  .dashboard-insights { grid-template-columns: 1fr; }
+  .dashboard-lists { grid-template-columns: 1fr; }
+  .dashboard-recent { grid-template-columns: 1fr; }
+  
+  .process-flow { padding-left: 16px; padding-right: 16px; }
+  
+  .split-screen, .layered-waves { display: none; }
+}
+
+@media (min-width: 921px) {
+  .dashboard-page-heading { align-items: flex-start; }
+  .dashboard-page-heading > div:first-child { flex: 1 1 auto; min-width: 0; }
+  .dashboard-page-heading > .dashboard-quick-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; margin-top: 26px; }
+  .dashboard-quick-btn { padding-right: 10px; padding-left: 10px; font-size: 0.9rem; white-space: nowrap; }
+  .dashboard-quick-btn i { font-size: 0.95rem; }
+}
+
+@media (max-width: 600px) {
+  .dashboard-kpis { grid-template-columns: 1fr; }
+  .dashboard-content { padding: 14px; }
+  .dashboard-page-heading { flex-direction: column; gap: 14px; align-items: flex-start; }
+  .dashboard-quick-actions { width: 100%; }
+  
+  .split-screen, .layered-waves { display: none; }
+}

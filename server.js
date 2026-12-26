@@ -57,7 +57,7 @@ app.use((req, res, next) => {
     "style-src 'self' 'unsafe-inline' https:; " +
     "img-src 'self' data: https:; " +
     "connect-src 'self' https://*.supabase.co; " +
-    "font-src 'self' data:; " +
+    "font-src 'self' https://cdnjs.cloudflare.com data:; " +
     "frame-src 'none'; " +
     "object-src 'none'");
   next();

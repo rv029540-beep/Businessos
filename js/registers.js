@@ -18,12 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!monthInput || !printButton || !purchaseItemSearch || !itemPurchaseSearchField
       || !exportPurchaseItemsButton || !requisitionBody || !purchaseOrderBody || !itemPurchaseBody
       || !requisitionView || !purchaseOrderView || !itemPurchaseView
-      || !requisitionTab || !purchaseOrderTab || !itemPurchaseTab || !message || !window.IMS) {
-    console.error('Registers: required page elements or IMS data helpers are missing.');
+      || !requisitionTab || !purchaseOrderTab || !itemPurchaseTab || !message || !window.BOS) {
+    console.error('Registers: required page elements or BOS data helpers are missing.');
     return;
   }
 
-  const esc = IMS.esc;
+  const esc = BOS.esc;
   let currentItemPurchaseRows = [];
   const currentDate = new Date();
   monthInput.value = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const status = String(voucher.authorizationStatus || voucher.status || 'Pending');
       return `<tr>
         <td>${index + 1}</td>
-        <td>${esc(IMS.fmtDate(voucher.date))}</td>
+        <td>${esc(BOS.fmtDate(voucher.date))}</td>
         <td>${esc(voucher.docNo || '')}</td>
         <td>${esc(voucher.warehouse || '')}</td>
         <td>${esc(voucher.department || '')}</td>
@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderPurchaseOrders(month) {
-    const filtered = IMS.purchaseOrders().filter((order) =>
+    const filtered = BOS.purchaseOrders().filter((order) =>
       order && typeof order === 'object' && dateInMonth(order.date, month)
     ).sort((left, right) => String(left.date).localeCompare(String(right.date))
       || String(left.no).localeCompare(String(right.no)));
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     purchaseOrderBody.innerHTML = filtered.length ? filtered.map((order, index) => `
       <tr>
         <td>${index + 1}</td>
-        <td>${esc(IMS.fmtDate(order.date))}</td>
+        <td>${esc(BOS.fmtDate(order.date))}</td>
         <td>${esc(order.no || '')}</td>
         <td>${esc(order.supplier || '')}</td>
         <td>${esc(order.quotationNo || '')}</td>
@@ -117,11 +117,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getItemPurchaseRows(month) {
-    const orders = IMS.purchaseOrders();
+    const orders = BOS.purchaseOrders();
     const ordersById = new Map(orders
       .filter((order) => order && typeof order === 'object')
       .map((order) => [String(order.id || ''), order]));
-    const receipts = IMS.mrnAll().filter((receipt) =>
+    const receipts = BOS.mrnAll().filter((receipt) =>
       receipt && typeof receipt === 'object' && dateInMonth(receipt.date, month)
     );
     const search = purchaseItemSearch.value.trim().toLocaleLowerCase();
@@ -184,12 +184,12 @@ document.addEventListener('DOMContentLoaded', () => {
     itemPurchaseBody.innerHTML = rows.length ? rows.map((row, index) => `
       <tr>
         <td>${index + 1}</td>
-        <td>${esc(IMS.fmtDate(row.receiptDate))}</td>
+        <td>${esc(BOS.fmtDate(row.receiptDate))}</td>
         <td>${esc(row.receiptNo)}</td>
         <td>${esc(row.purchaseOrderNo)}</td>
         <td>${esc(row.supplier)}</td>
         <td>${esc(row.billNo)}</td>
-        <td>${esc(IMS.fmtDate(row.billDate))}</td>
+        <td>${esc(BOS.fmtDate(row.billDate))}</td>
         <td>${esc(row.itemCode)}</td>
         <td>${esc(row.itemName)}</td>
         <td>${esc(row.description)}</td>

@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
   let editingRfqId = null;
   let activeTab = 'all';
   const initialTab = new URLSearchParams(window.location.search).get('tab') === 'pending' ? 'pending' : 'all';
-  const esc = IMS.esc;
+  const esc = BOS.esc;
 
   function openPurchaseIndent(piId, returnTab) {
     const params = new URLSearchParams({
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function piStatus(pi) {
-    return IMS.piStatus(pi);
+    return BOS.piStatus(pi);
   }
 
   function showTab(tab) {
@@ -43,8 +43,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function render() {
     const vouchers = [
-      ...IMS.rfqAll().slice().reverse().map((voucher) => ({ type: 'rfq', voucher })),
-      ...IMS.piAll().slice().reverse().map((voucher) => ({ type: 'pi', voucher }))
+      ...BOS.rfqAll().slice().reverse().map((voucher) => ({ type: 'rfq', voucher })),
+      ...BOS.piAll().slice().reverse().map((voucher) => ({ type: 'pi', voucher }))
     ];
     el.rfqAllBody.innerHTML = vouchers.length ? vouchers.map((entry, index) => {
       const voucher = entry.voucher;
@@ -53,38 +53,38 @@ document.addEventListener('DOMContentLoaded', function () {
           Math.max(0, Number(line.qty) - Number(line.consumed || 0)) > 0
         );
         return `<tr data-voucher-type="pi" data-open-pi="${esc(voucher.id)}" title="Double-click to open this purchase indent">
-          <td>${index + 1}</td><td>${esc(IMS.fmtDate(voucher.date))}</td><td>Purchase Indent</td>
+          <td>${index + 1}</td><td>${esc(BOS.fmtDate(voucher.date))}</td><td>Purchase Indent</td>
           <td>${esc(voucher.no)}</td><td>—</td><td>${Number((voucher.lines || []).length)}</td>
           <td>${esc(piStatus(voucher))}</td>
           <td><button class="action-btn has-label" type="button" data-open-all-pi="${esc(voucher.id)}">Open</button>
           ${hasRfqBalance ? `<button class="action-btn has-label" type="button" data-create-rfq-from-all-pi="${esc(voucher.id)}">Create RFQ</button>` : ''}</td></tr>`;
       }
       return `<tr data-voucher-type="rfq" data-open-rfq="${esc(voucher.id)}" title="Double-click to open this RFQ">
-        <td>${index + 1}</td><td>${esc(IMS.fmtDate(voucher.date))}</td><td>RFQ</td>
+        <td>${index + 1}</td><td>${esc(BOS.fmtDate(voucher.date))}</td><td>RFQ</td>
         <td>${esc(voucher.no)}</td><td>${esc(voucher.piNo)}</td><td>${Number((voucher.lines || []).length)}</td>
-        <td>${esc(voucher.linkStatus || IMS.rfqStatus(voucher))}</td>
+        <td>${esc(voucher.linkStatus || BOS.rfqStatus(voucher))}</td>
         <td><button class="action-btn has-label" type="button" data-open-rfq-button="${esc(voucher.id)}">Open</button></td></tr>`;
     }).join('') : '<tr><td colspan="8">No vouchers yet.</td></tr>';
     el.rfqCount.textContent = String(vouchers.length);
 
-    const pending = IMS.piAll().filter((pi) => piStatus(pi) !== 'Closed');
+    const pending = BOS.piAll().filter((pi) => piStatus(pi) !== 'Closed');
     el.pendingPiBody.innerHTML = pending.length ? pending.map((pi, index) => `
-      <tr data-open-pi="${esc(pi.id)}" title="Double-click to open this purchase indent"><td>${index + 1}</td><td>${esc(IMS.fmtDate(pi.date))}</td><td>${esc(pi.no)}</td>
+      <tr data-open-pi="${esc(pi.id)}" title="Double-click to open this purchase indent"><td>${index + 1}</td><td>${esc(BOS.fmtDate(pi.date))}</td><td>${esc(pi.no)}</td>
       <td>${Number((pi.lines || []).length)}</td><td>${esc(piStatus(pi))}</td>
       <td><button class="action-btn has-label" type="button" data-create-rfq-from-pi="${esc(pi.id)}">Create RFQ</button></td></tr>
     `).join('') : '<tr><td colspan="6">No pending purchase indents.</td></tr>';
   }
 
   function openForm(piId, savedRfq = null) {
-    const piList = IMS.piAll();
+    const piList = BOS.piAll();
     const pi = piList.find((entry) => String(entry.id) === String(piId))
       || (savedRfq ? piList.find((entry) => String(entry.no || '') === String(savedRfq.piNo || '')) : null);
     if (!pi) return message('Purchase Indent not found.', true);
     selectedPiId = pi.id;
     editingRfqId = savedRfq?.id || null;
-    const date = savedRfq?.date || IMS.todayISO();
+    const date = savedRfq?.date || BOS.todayISO();
     el.rfqDate.value = date;
-    el.rfqVoucherNo.value = savedRfq?.no || IMS.peekNo('RFQU', date);
+    el.rfqVoucherNo.value = savedRfq?.no || BOS.peekNo('RFQU', date);
     el.rfqPiNo.value = pi.no;
     el.rfqLinesBody.innerHTML = (pi.lines || []).map((line, index) => {
       const previousQty = savedRfq?.lines?.find((savedLine) => savedLine.code === line.code)?.qty || 0;
@@ -92,11 +92,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const selectedQty = savedRfq
         ? Number(savedRfq.lines?.find((savedLine) => savedLine.code === line.code)?.qty) || 0
         : balance;
-      const masterItem = IMS.items().find((item) => String(item.code) === String(line.code));
+      const masterItem = BOS.items().find((item) => String(item.code) === String(line.code));
       return `<tr><td>${esc(line.category)}</td><td>${esc(line.brand)}</td>
         <td>${esc(line.name)} (${esc(line.code)})</td><td>${esc(line.description)}</td><td>${esc(line.unit)}</td>
         <td>${esc(masterItem?.stock ?? line.stock)}</td><td data-pi-balance="${index}">${balance}</td>
-        <td><input class="ims-lines-input" type="number" min="0" max="${balance}" step="any" value="${selectedQty}" data-rfq-qty="${index}" aria-label="RFQ quantity for ${esc(line.name)}"></td></tr>`;
+        <td><input class="bos-lines-input" type="number" min="0" max="${balance}" step="any" value="${selectedQty}" data-rfq-qty="${index}" aria-label="RFQ quantity for ${esc(line.name)}"></td></tr>`;
     }).join('');
     while (el.rfqLinesBody.rows.length < 5) {
       el.rfqLinesBody.insertAdjacentHTML('beforeend', '<tr class="voucher-empty-line">' + '<td></td>'.repeat(8) + '</tr>');
@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', function () {
     el.rfqPendingView.hidden = true;
     el.rfqFormView.hidden = false;
     const linkedToQuotation = Boolean(savedRfq)
-      && IMS.qrAll().some((qr) =>
+      && BOS.qrAll().some((qr) =>
         (qr.rfqId && String(qr.rfqId) === String(savedRfq.id))
         || (!qr.rfqId && String(qr.rfqNo || '') === String(savedRfq.no || ''))
       );
@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const button = event.target.closest('[data-open-rfq-button]');
     if (!button) return;
-    const rfq = IMS.rfqAll().find((entry) => String(entry.id) === button.dataset.openRfqButton);
+    const rfq = BOS.rfqAll().find((entry) => String(entry.id) === button.dataset.openRfqButton);
     if (rfq) openForm(rfq.piId, rfq);
   });
   el.pendingPiBody.addEventListener('click', (event) => {
@@ -157,11 +157,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const row = event.target.closest('[data-open-rfq]');
     if (!row) return;
-    const rfq = IMS.rfqAll().find((entry) => String(entry.id) === row.dataset.openRfq);
+    const rfq = BOS.rfqAll().find((entry) => String(entry.id) === row.dataset.openRfq);
     if (rfq) openForm(rfq.piId, rfq);
   });
   el.rfqDate.addEventListener('change', () => {
-    if (!editingRfqId) el.rfqVoucherNo.value = IMS.peekNo('RFQU', el.rfqDate.value);
+    if (!editingRfqId) el.rfqVoucherNo.value = BOS.peekNo('RFQU', el.rfqDate.value);
   });
   el.rfqCancelBtn.addEventListener('click', () => {
     selectedPiId = null;
@@ -170,20 +170,20 @@ document.addEventListener('DOMContentLoaded', function () {
     showTab(activeTab);
   });
   el.rfqSaveBtn.addEventListener('click', async () => {
-    if (editingRfqId && IMS.qrAll().some((qr) => {
-      const linkedRfq = IMS.rfqAll().find((entry) => String(entry.id) === String(editingRfqId));
+    if (editingRfqId && BOS.qrAll().some((qr) => {
+      const linkedRfq = BOS.rfqAll().find((entry) => String(entry.id) === String(editingRfqId));
       return (qr.rfqId && String(qr.rfqId) === String(editingRfqId))
         || (!qr.rfqId && linkedRfq && String(qr.rfqNo || '') === String(linkedRfq.no || ''));
     })) {
       return message('This RFQ is linked to a Quotation Receive and cannot be changed.', true);
     }
-    const piList = IMS.piAll();
+    const piList = BOS.piAll();
     const pi = piList.find((entry) => String(entry.id) === String(selectedPiId));
     if (!pi) return message('Purchase Indent not found.', true);
     if (!el.rfqDate.value) return message('Please select a date.', true);
 
     const oldRfq = editingRfqId
-      ? IMS.rfqAll().find((entry) => String(entry.id) === String(editingRfqId))
+      ? BOS.rfqAll().find((entry) => String(entry.id) === String(editingRfqId))
       : null;
     if (editingRfqId && !oldRfq) return message('This RFQ no longer exists. Refresh the voucher list and try again.', true);
     const oldQuantities = new Map((oldRfq?.lines || []).map((line) => [line.code, Number(line.qty) || 0]));
@@ -214,8 +214,8 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       const date = el.rfqDate.value;
       const voucher = {
-        id: oldRfq?.id || IMS.uid(),
-        no: oldRfq?.no || IMS.nextNo('RFQU', date),
+        id: oldRfq?.id || BOS.uid(),
+        no: oldRfq?.no || BOS.nextNo('RFQU', date),
         date,
         piId: pi.id,
         piNo: pi.no,
@@ -228,9 +228,9 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       pi.linkStatus = piStatus(pi);
       piList[piList.findIndex((entry) => String(entry.id) === String(pi.id))] = pi;
-      IMS.piSave(piList);
-      const rfqList = IMS.rfqAll();
-      IMS.rfqSave(oldRfq
+      BOS.piSave(piList);
+      const rfqList = BOS.rfqAll();
+      BOS.rfqSave(oldRfq
         ? rfqList.map((entry) => String(entry.id) === String(oldRfq.id) ? voucher : entry)
         : [...rfqList, voucher]);
       await window.APP_STORAGE.flush();

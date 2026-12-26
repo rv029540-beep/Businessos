@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   const workflowTable = document.getElementById('workflowTableBody');
   if (!workflowTable) return;
-  IMS.setEmployeeOptions(document.getElementById('requestedBy'));
+  BOS.setEmployeeOptions(document.getElementById('requestedBy'));
 
   const workflows = [
     { id: 'WF-201', title: 'Vendor Selection', owner: 'Procurement', status: 'Open' },

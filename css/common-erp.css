@@ -802,14 +802,14 @@ dialog::backdrop {
 /* ============================================
    TABS
    ============================================ */
-.ims-tabs,
+.bos-tabs,
 .erp-tabs {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.ims-tabs .status-badge,
+.bos-tabs .status-badge,
 .erp-tabs .status-badge,
 .tab-btn,
 .erp-tab-btn {
@@ -828,7 +828,7 @@ dialog::backdrop {
   margin-right: 8px;
 }
 
-.ims-tabs .status-badge.active,
+.bos-tabs .status-badge.active,
 .erp-tabs .status-badge.active,
 .tab-btn.active,
 .erp-tab-btn.active,

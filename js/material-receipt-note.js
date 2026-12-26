@@ -6,9 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const authorizeForm = $('mrnAuthorizeView');
   const listView = $('mrnListView');
   const message = $('mrnMessage');
-  if (!allBody || !pendingBody || !mrnForm || !authorizeForm || !listView || !window.IMS) return;
+  if (!allBody || !pendingBody || !mrnForm || !authorizeForm || !listView || !window.BOS) return;
 
-  const esc = IMS.esc;
+  const esc = BOS.esc;
   let selectedOrderId = '';
   let authorizingOrderId = '';
   let viewingReceiptId = '';
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function receipts() {
     try {
-      const saved = JSON.parse(localStorage.getItem('ims_mrn') || '[]');
+      const saved = JSON.parse(localStorage.getItem('bos_mrn') || '[]');
       return Array.isArray(saved) ? saved : [];
     } catch {
       return [];
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyReceiptStock(lines, direction = 1) {
-    const items = IMS.items();
+    const items = BOS.items();
     const quantities = new Map();
     (lines || []).forEach((line) => {
       const code = String(line.code || '');
@@ -49,8 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
       ...item,
       stock: Math.max(0, (Number(item.stock) || 0) + (quantities.get(String(item.code)) || 0))
     }));
-    localStorage.setItem('softManagerItems', JSON.stringify(updated));
-    localStorage.setItem('ims_items', JSON.stringify(updated));
+    localStorage.setItem('businessOsItems', JSON.stringify(updated));
+    localStorage.setItem('bos_items', JSON.stringify(updated));
   }
 
   function captureStorage(keys) {
@@ -67,11 +67,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedNotes = receipts();
     const pending = savedNotes.filter((note) => note.stockPosted !== true);
     if (!pending.length) return;
-    const snapshot = captureStorage(['softManagerItems', 'ims_items', 'ims_mrn']);
+    const snapshot = captureStorage(['businessOsItems', 'bos_items', 'bos_mrn']);
     try {
       pending.forEach((note) => applyReceiptStock(note.lines || []));
       const postedIds = new Set(pending.map((note) => String(note.id)));
-      localStorage.setItem('ims_mrn', JSON.stringify(savedNotes.map((note) =>
+      localStorage.setItem('bos_mrn', JSON.stringify(savedNotes.map((note) =>
         postedIds.has(String(note.id)) ? { ...note, stockPosted: true } : note
       )));
     } catch (error) {
@@ -82,7 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function pendingOrders() {
-    return IMS.purchaseOrders().filter((order) =>
+    return BOS.purchaseOrders().filter((order) =>
+      String(order.authorizationStatus || '').toLowerCase() === 'approved' &&
       (order.lines || []).some((line) => remaining(line) > 0)
     );
   }
@@ -95,13 +96,13 @@ document.addEventListener('DOMContentLoaded', () => {
   function render() {
     const savedReceipts = receipts().slice().reverse();
     allBody.innerHTML = savedReceipts.length ? savedReceipts.map((note, index) => {
-      const order = IMS.purchaseOrders().find((item) => String(item.id) === String(note.poId));
+      const order = BOS.purchaseOrders().find((item) => String(item.id) === String(note.poId));
       const billNo = note.billNumber || order?.authorizationDetails?.billNumber || '';
       const billDate = note.billDate || order?.authorizationDetails?.billDate || '';
       const poDate = note.poDate || order?.date || '';
       return `<tr data-open-mrn="${esc(note.id)}" title="Double-click to view this voucher">
-        <td>${savedReceipts.length - index}</td><td>${esc(note.no)}</td><td>${esc(IMS.fmtDate(note.date))}</td>
-        <td>${esc(note.poNo)}</td><td>${esc(IMS.fmtDate(poDate))}</td><td>${esc(billNo)}</td><td>${esc(IMS.fmtDate(billDate))}</td>
+        <td>${savedReceipts.length - index}</td><td>${esc(note.no)}</td><td>${esc(BOS.fmtDate(note.date))}</td>
+        <td>${esc(note.poNo)}</td><td>${esc(BOS.fmtDate(poDate))}</td><td>${esc(billNo)}</td><td>${esc(BOS.fmtDate(billDate))}</td>
         <td>${esc(note.supplier)}</td><td>${esc(note.warehouse || '')}</td>
         <td>${(note.lines || []).reduce((sum, line) => sum + (Number(line.receivedQty) || 0), 0)}</td><td>${esc(note.status)}</td>
         <td><button class="action-btn has-label" type="button" data-open-mrn-button="${esc(note.id)}">View</button></td>
@@ -119,8 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `<button class="action-btn mrn-create-action" type="button" data-create-mrn="${esc(order.id)}" title="Create MRN" aria-label="Create MRN for ${esc(order.no)}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>`
         : `<button class="action-btn mrn-authorize-action" type="button" data-authorize-po="${esc(order.id)}">Authorize</button>`;
       return `<tr data-open-pending-po="${esc(order.id)}" title="Double-click to open this purchase order">
-        <td>${index + 1}</td><td>${esc(order.no)}</td><td>${esc(IMS.fmtDate(order.date))}</td>
-        <td>${esc(authorization.billNumber || '')}</td><td>${esc(IMS.fmtDate(authorization.billDate || ''))}</td>
+        <td>${index + 1}</td><td>${esc(order.no)}</td><td>${esc(BOS.fmtDate(order.date))}</td>
+        <td>${esc(authorization.billNumber || '')}</td><td>${esc(BOS.fmtDate(authorization.billDate || ''))}</td>
         <td>${esc(order.supplier)}</td><td>${esc(receiptWarehouse(order))}</td><td>${poQty}</td><td>${balance}</td>
         <td>${esc(order.authorizationStatus || 'Pending Authorization')}</td><td>${action}</td>
       </tr>`;
@@ -154,14 +155,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function openReceipt(order, savedNote = null) {
     selectedOrderId = order.id;
     readOnly = Boolean(savedNote);
-    const date = savedNote?.date || IMS.todayISO();
-    $('mrnNo').value = savedNote?.no || IMS.peekNo('MRN', date);
+    const date = savedNote?.date || BOS.todayISO();
+    $('mrnNo').value = savedNote?.no || BOS.peekNo('MRN', date);
     $('mrnDate').value = date;
     $('mrnDate').readOnly = readOnly;
     $('mrnPoNo').value = savedNote?.poNo || order.no || '';
-    $('mrnPoDate').value = IMS.fmtDate(savedNote?.poDate || order.date || '');
+    $('mrnPoDate').value = BOS.fmtDate(savedNote?.poDate || order.date || '');
     $('mrnBillNo').value = savedNote?.billNumber || order.authorizationDetails?.billNumber || '';
-    $('mrnBillDate').value = IMS.fmtDate(savedNote?.billDate || order.authorizationDetails?.billDate || '');
+    $('mrnBillDate').value = BOS.fmtDate(savedNote?.billDate || order.authorizationDetails?.billDate || '');
     $('mrnSupplier').value = savedNote?.supplier || order.supplier || '';
     $('mrnWarehouse').value = savedNote?.warehouse || receiptWarehouse(order);
     $('mrnFormTitle').textContent = savedNote ? `Material Receipt Note — ${savedNote.no}` : `Receive against ${order.no}`;
@@ -177,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
       : (order.lines || []).map((line, index) => `
       <tr><td>${index + 1}</td><td>${esc(line.name || line.itemName || '')} (${esc(line.code || '')})</td>
         <td>${Number(line.qty) || 0}</td><td>${Number(line.receivedQty) || 0}</td><td>${remaining(line)}</td>
-        <td><input class="ims-lines-input mrn-qty-input" type="number" min="0" max="${remaining(line)}" step="any" value="0" data-mrn-line="${index}" aria-label="Receiving now for ${esc(line.name || line.itemName || '')}" ${readOnly ? 'readonly' : ''}></td>
+        <td><input class="bos-lines-input mrn-qty-input" type="number" min="0" max="${remaining(line)}" step="any" value="0" data-mrn-line="${index}" aria-label="Receiving now for ${esc(line.name || line.itemName || '')}" ${readOnly ? 'readonly' : ''}></td>
         <td>${esc(line.unit || '')}</td><td>${(Number(line.rate) || 0).toFixed(2)}</td></tr>`).join('');
     while ($('mrnLinesBody').rows.length < 5) {
       $('mrnLinesBody').insertAdjacentHTML('beforeend', '<tr class="voucher-empty-line">' + '<td></td>'.repeat(8) + '</tr>');
@@ -206,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const note = savedNotes[noteIndex];
     const removedLine = note.lines?.[lineIndex];
     if (!removedLine) return;
-    const order = IMS.purchaseOrders().find((item) => String(item.id) === String(note.poId));
+    const order = BOS.purchaseOrders().find((item) => String(item.id) === String(note.poId));
     if (!order) return showMessage('Purchase order not found; item was not removed.', true);
     if (!window.confirm(`Remove ${removedLine.name || removedLine.code || 'this item'} from ${note.no}? Its quantity will return to Pending Purchase Order.`)) return;
 
@@ -234,17 +235,17 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       savedNotes.splice(noteIndex, 1);
     }
-    const storageSnapshot = captureStorage(['ims_purchase_orders', 'ims_mrn', 'softManagerItems', 'ims_items']);
+    const storageSnapshot = captureStorage(['bos_purchase_orders', 'bos_mrn', 'businessOsItems', 'bos_items']);
     try {
-      IMS.purchaseOrdersSave(IMS.purchaseOrders().map((item) => String(item.id) === String(order.id)
+      BOS.purchaseOrdersSave(BOS.purchaseOrders().map((item) => String(item.id) === String(order.id)
         ? { ...item, lines: orderLines, receiptStatus: updateReceiptStatus(orderLines) }
         : item));
       applyReceiptStock([removedLine], -1);
-      localStorage.setItem('ims_mrn', JSON.stringify(savedNotes));
+      localStorage.setItem('bos_mrn', JSON.stringify(savedNotes));
       hideItemContextMenu();
       if (remainingLines.length) {
         const updatedNote = savedNotes[noteIndex];
-        const updatedOrder = IMS.purchaseOrders().find((item) => String(item.id) === String(order.id));
+        const updatedOrder = BOS.purchaseOrders().find((item) => String(item.id) === String(order.id));
         openReceipt(updatedOrder, updatedNote);
         showMessage('Item removed. Its balance is back in Pending Purchase Order.');
       } else {
@@ -260,20 +261,20 @@ document.addEventListener('DOMContentLoaded', () => {
   function openAuthorization(order) {
     authorizingOrderId = order.id;
     $('authorizePoNo').value = order.no;
-    $('authorizePoDate').value = IMS.fmtDate(order.date || '');
+    $('authorizePoDate').value = BOS.fmtDate(order.date || '');
     const poLines = order.lines || [];
-    const quotation = IMS.qrAll().find((entry) => String(entry.id) === String(order.quotationId));
+    const quotation = BOS.qrAll().find((entry) => String(entry.id) === String(order.quotationId));
     const isIgst = quotation?.taxType === 'inter' || order.printDetails?.isIgst === 'Yes';
     const money = (value) => (Number(value) || 0).toFixed(2);
     const gstDetails = (line, taxable) => {
-      const masterItem = IMS.items().find((item) => String(item.code) === String(line.code));
+      const masterItem = BOS.items().find((item) => String(item.code) === String(line.code));
       const hasPoRate = line.gstRate !== undefined && line.gstRate !== null && line.gstRate !== '';
       const hasMasterRate = (masterItem?.gstComponentRate !== undefined &&
         masterItem?.gstComponentRate !== null && String(masterItem.gstComponentRate).trim() !== '')
         || (masterItem?.gst !== undefined && masterItem?.gst !== null && String(masterItem.gst).trim() !== '');
       const savedTax = (Number(line.cgst) || 0) + (Number(line.sgst) || 0) + (Number(line.igst) || 0);
       const gstRate = hasPoRate ? Number(line.gstRate) || 0
-        : hasMasterRate ? IMS.itemGstTotalRate(masterItem)
+        : hasMasterRate ? BOS.itemGstTotalRate(masterItem)
           : taxable && savedTax ? savedTax / taxable * 100 : 0;
       const fallbackTax = taxable * gstRate / 100;
       const cgst = Number(line.cgst) || (savedTax ? 0 : isIgst ? 0 : fallbackTax / 2);
@@ -323,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('supplierBillNo').value = order.authorizationDetails?.billNumber || '';
     $('supplierBillDate').value = order.authorizationDetails?.billDate || '';
     const warehouseSelect = $('authorizeWarehouse');
-    const warehouses = IMS.warehouseRecords();
+    const warehouses = BOS.warehouseRecords();
     const selected = order.authorizationDetails?.warehouse || order.printDetails?.warehouse || '';
     if (selected && !warehouses.some((warehouse) => warehouse.name === selected)) {
       warehouses.push({ name: selected });
@@ -372,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!row) return false;
     const note = receipts().find((item) => String(item.id) === row.dataset.openMrn);
     if (!note) return false;
-    const order = IMS.purchaseOrders().find((item) =>
+    const order = BOS.purchaseOrders().find((item) =>
       (note.poId && String(item.id) === String(note.poId)) ||
       (!note.poId && note.poNo && String(item.no) === String(note.poNo))
     ) || {
@@ -410,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('cancelPoAuthorizationBtn').addEventListener('click', closeForm);
   $('savePoAuthorizationBtn').addEventListener('click', async (event) => {
     const saveButton = event.currentTarget;
-    const order = IMS.purchaseOrders().find((item) => String(item.id) === String(authorizingOrderId));
+    const order = BOS.purchaseOrders().find((item) => String(item.id) === String(authorizingOrderId));
     const billNumber = $('supplierBillNo').value.trim();
     const billDate = $('supplierBillDate').value;
     const warehouse = $('authorizeWarehouse').value;
@@ -424,7 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
       $('mrnAuthorizeMessage').classList.add('error');
       return;
     }
-    const originalOrders = IMS.purchaseOrders();
+    const originalOrders = BOS.purchaseOrders();
     const updatedOrders = originalOrders.map((item) => String(item.id) === String(order.id)
       ? { ...item, authorizationStatus: 'Approved', authorizedAt: new Date().toISOString(), authorizationDetails: { billNumber, billDate, warehouse } }
       : item);
@@ -433,12 +434,12 @@ document.addEventListener('DOMContentLoaded', () => {
     saveButton.disabled = true;
     saveButton.textContent = 'Saving...';
     try {
-      IMS.purchaseOrdersSave(updatedOrders);
+      BOS.purchaseOrdersSave(updatedOrders);
       await window.APP_STORAGE.flush();
       closeForm();
       setTab('pending');
     } catch (error) {
-      IMS.purchaseOrdersSave(originalOrders);
+      BOS.purchaseOrdersSave(originalOrders);
       console.error('Could not confirm purchase order authorization.', error);
       $('mrnAuthorizeMessage').textContent = `Could not authorize purchase order: ${error.message}`;
       $('mrnAuthorizeMessage').classList.add('error');
@@ -448,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   $('saveMrnBtn').addEventListener('click', () => {
-    const order = IMS.purchaseOrders().find((item) => String(item.id) === String(selectedOrderId));
+    const order = BOS.purchaseOrders().find((item) => String(item.id) === String(selectedOrderId));
     if (!order) return showMessage('Purchase order not found. Refresh and try again.', true);
     if (!$('mrnDate').value) return showMessage('Receipt date is required.', true);
 
@@ -477,17 +478,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const fullyReceived = poLines.every((line) => remaining(line) <= 0);
     const mrnList = receipts();
     const note = {
-      id: IMS.uid(), no: IMS.nextNo('MRN', date), date, poId: order.id, poNo: order.no,
+      id: BOS.uid(), no: BOS.nextNo('MRN', date), date, poId: order.id, poNo: order.no,
       poDate: order.date || '', billNumber: order.authorizationDetails?.billNumber || '', billDate: order.authorizationDetails?.billDate || '',
       supplier: order.supplier || '', warehouse: receiptWarehouse(order),
       status: fullyReceived ? 'Received' : 'Partially Received', lines: noteLines, stockPosted: true
     };
-    const storageSnapshot = captureStorage(['ims_purchase_orders', 'ims_mrn', 'softManagerItems', 'ims_items']);
+    const storageSnapshot = captureStorage(['bos_purchase_orders', 'bos_mrn', 'businessOsItems', 'bos_items']);
     try {
-      IMS.purchaseOrdersSave(IMS.purchaseOrders().map((item) => String(item.id) === String(order.id)
+      BOS.purchaseOrdersSave(BOS.purchaseOrders().map((item) => String(item.id) === String(order.id)
         ? { ...item, lines: poLines, receiptStatus: note.status }
         : item));
-      localStorage.setItem('ims_mrn', JSON.stringify([...mrnList, note]));
+      localStorage.setItem('bos_mrn', JSON.stringify([...mrnList, note]));
       applyReceiptStock(noteLines);
       closeForm();
       setTab('all');

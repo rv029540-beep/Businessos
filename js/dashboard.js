@@ -8,18 +8,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const newIndentAction = document.querySelector('.dashboard-action.action-primary[href]');
   newIndentAction?.addEventListener('click', () => {
     const target = new URL(newIndentAction.href, window.location.href);
-    sessionStorage.setItem('softManagerPendingNavigation', JSON.stringify({
+    sessionStorage.setItem('businessOsPendingNavigation', JSON.stringify({
       path: `${target.pathname}${target.search}${target.hash}`,
       createdAt: Date.now()
     }));
   });
 
-  if (!window.IMS || !errorBox || !menuButton || !sidebar || !backdrop) {
-    console.error('Dashboard: required page elements or IMS data helpers are missing.');
+  if (!window.BOS || !errorBox || !menuButton || !sidebar || !backdrop) {
+    console.error('Dashboard: required page elements or BOS data helpers are missing.');
     return;
   }
 
-  const esc = IMS.esc;
+  const esc = BOS.esc;
   const setMetric = (name, value) => {
     $(`kpi${name}`).textContent = String(value);
   };
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function readItems() {
-    const stored = [...readArray('ims_items'), ...readArray('softManagerItems')];
+    const stored = [...readArray('bos_items'), ...readArray('businessOsItems')];
     const byCode = new Map();
     stored.forEach((item) => {
       const code = String(item.code || item.itemCode || item.id || '');
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderWarehouses(receipts) {
-    const registered = readArray('ims_warehouses').map((warehouse) =>
+    const registered = readArray('bos_warehouses').map((warehouse) =>
       typeof warehouse === 'string' ? { name: warehouse } : warehouse
     );
     const receiptTotals = new Map();
@@ -338,11 +338,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function render() {
     try {
       const data = {
-        indents: IMS.piAll(),
-        rfqs: IMS.rfqAll(),
-        quotations: IMS.qrAll(),
-        orders: IMS.purchaseOrders(),
-        receipts: IMS.mrnAll(),
+        indents: BOS.piAll(),
+        rfqs: BOS.rfqAll(),
+        quotations: BOS.qrAll(),
+        orders: BOS.purchaseOrders(),
+        receipts: BOS.mrnAll(),
         issues: readArray('materialRequisitionVouchers'),
         items: readItems()
       };
@@ -417,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const userNameEl = $('dashboardUserName');
   if (userNameEl) {
     // Try to get user from session storage or localStorage
-    const userData = sessionStorage.getItem('softManagerUser') || localStorage.getItem('softManagerUser');
+    const userData = sessionStorage.getItem('businessOsUser') || localStorage.getItem('businessOsUser');
     if (userData) {
       try {
         const user = JSON.parse(userData);

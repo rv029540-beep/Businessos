@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const overview = document.querySelector('[data-workflow-overview]');
-  if (!overview || !window.IMS) return;
+  if (!overview || !window.BOS) return;
 
   const primaryValue = overview.querySelector('[data-overview-primary]');
   const secondaryValue = overview.querySelector('[data-overview-secondary]');
@@ -9,35 +9,35 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  const isOpen = (record) => IMS.piStatus(record) !== 'Closed';
-  const isUnclosedRfq = (record) => IMS.rfqStatus(record) !== 'Closed';
+  const isOpen = (record) => BOS.piStatus(record) !== 'Closed';
+  const isUnclosedRfq = (record) => BOS.rfqStatus(record) !== 'Closed';
   let primaryCount;
   let secondaryCount;
 
   switch (overview.dataset.workflowOverview) {
     case 'purchase-indent': {
-      const indents = IMS.piAll();
+      const indents = BOS.piAll();
       primaryCount = indents.length;
       secondaryCount = indents.filter(isOpen).length;
       break;
     }
     case 'rfq': {
-      const rfqs = IMS.rfqAll();
+      const rfqs = BOS.rfqAll();
       primaryCount = rfqs.length;
-      secondaryCount = IMS.piAll().filter(isOpen).length;
+      secondaryCount = BOS.piAll().filter(isOpen).length;
       break;
     }
     case 'quotation': {
-      const quotations = IMS.qrAll();
+      const quotations = BOS.qrAll();
       primaryCount = quotations.length;
-      secondaryCount = IMS.rfqAll().filter(isUnclosedRfq).length;
+      secondaryCount = BOS.rfqAll().filter(isUnclosedRfq).length;
       break;
     }
     case 'purchase-order': {
-      const orders = IMS.purchaseOrders();
+      const orders = BOS.purchaseOrders();
       const linkedQuotationIds = new Set(orders.map((order) => String(order.quotationId || '')));
       const linkedQuotationNumbers = new Set(orders.map((order) => String(order.quotationNo || '').toLowerCase()));
-      const pendingQuotations = IMS.qrAll().filter((quotation) =>
+      const pendingQuotations = BOS.qrAll().filter((quotation) =>
         !linkedQuotationIds.has(String(quotation.id))
         && !linkedQuotationNumbers.has(String(quotation.no || '').toLowerCase())
       );
@@ -46,13 +46,13 @@ document.addEventListener('DOMContentLoaded', () => {
       break;
     }
     case 'mrn': {
-      const orders = IMS.purchaseOrders();
+      const orders = BOS.purchaseOrders();
       const pendingReceipts = orders.filter((order) =>
         (order.lines || []).some((line) =>
           Math.max(0, (Number(line.qty) || 0) - (Number(line.receivedQty) || 0)) > 0
         )
       );
-      primaryCount = IMS.mrnAll().length;
+      primaryCount = BOS.mrnAll().length;
       secondaryCount = pendingReceipts.length;
       break;
     }

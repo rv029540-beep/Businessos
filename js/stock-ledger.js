@@ -19,17 +19,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const warehouseAssignmentStatus = document.getElementById('warehouseAssignmentStatus');
   const stockPageTitle = document.getElementById('stockPageTitle');
   const stockPageDescription = document.getElementById('stockPageDescription');
-  const esc = (value) => IMS.esc(value);
+  const esc = (value) => BOS.esc(value);
   const number = (value) => Number(value) || 0;
   const formatQty = (value) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(value);
   const UNASSIGNED_WAREHOUSE = 'Unassigned warehouse';
-  const OPENING_ASSIGNMENTS_KEY = 'ims_warehouse_opening_assignments';
+  const OPENING_ASSIGNMENTS_KEY = 'bos_warehouse_opening_assignments';
   const formatDate = (value) => {
     if (!value) return '—';
     const parsed = new Date(`${value}T00:00:00`);
     return Number.isNaN(parsed.getTime()) ? esc(value) : parsed.toLocaleDateString();
   };
-  const getItems = () => IMS.items().slice().sort((a, b) => a.name.localeCompare(b.name));
+  const getItems = () => BOS.items().slice().sort((a, b) => a.name.localeCompare(b.name));
   let selectedItemCode = '';
   let selectedDepartment = '';
   let warehouseStock = [];
@@ -82,9 +82,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function loadDepartmentOptions() {
     if (!departmentList) return;
-    const values = typeof IMS.departments === 'function' && IMS.departments().length
-      ? IMS.departments()
-      : (typeof IMS.departmentMaster === 'function' ? IMS.departmentMaster() : []);
+    const values = typeof BOS.departments === 'function' && BOS.departments().length
+      ? BOS.departments()
+      : (typeof BOS.departmentMaster === 'function' ? BOS.departmentMaster() : []);
     departmentList.innerHTML = ['All departments', ...values].map((value, index) =>
       `<button class="ledger-department-item" type="button" role="option" aria-selected="${index === 0}" data-department="${esc(index === 0 ? '' : value)}">${esc(value)}</button>`
     ).join('');
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const movements = [];
     const code = String(item.code || '');
     const sameItem = (line) => String(line.code || line.itemCode || '').trim().toLocaleLowerCase() === code.trim().toLocaleLowerCase();
-    const merns = JSON.parse(localStorage.getItem('ims_mrn') || '[]');
+    const merns = JSON.parse(localStorage.getItem('bos_mrn') || '[]');
     if (Array.isArray(merns)) {
       merns.forEach((note) => (note.lines || []).forEach((line) => {
         const qty = number(line.receivedQty ?? line.qty);
@@ -135,12 +135,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function itemStartDate(item, movements) {
     const savedDate = item.createdDate || item.createdAt || item.dateCreated;
     if (savedDate && /^\d{4}-\d{2}-\d{2}$/.test(String(savedDate))) return String(savedDate);
-    return movements.map((movement) => movement.date).filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(String(date))).sort()[0] || IMS.todayISO();
+    return movements.map((movement) => movement.date).filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(String(date))).sort()[0] || BOS.todayISO();
   }
 
   function setDateRange(item, movements) {
     fromDate.value = itemStartDate(item, movements);
-    toDate.value = IMS.todayISO();
+    toDate.value = BOS.todayISO();
     fromDate.min = fromDate.value;
     fromDate.max = toDate.value;
     toDate.min = fromDate.value;
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return WarehouseStockReport.buildRows(
       getItems(),
-      IMS.mrnAll(),
+      BOS.mrnAll(),
       savedArray('materialRequisitionVouchers'),
       savedArray(OPENING_ASSIGNMENTS_KEY)
     );
@@ -266,12 +266,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const selectedWarehouse = warehouseSelect.value;
       const selectedDepartmentValue = departmentSelect.value;
       const warehouses = [...new Set([
-        ...IMS.warehouseMaster(),
+        ...BOS.warehouseMaster(),
         ...warehouseStock.map((row) => row.warehouse)
       ])].sort((first, second) => first.localeCompare(second));
       const departments = [...new Set(warehouseStock.map((row) => row.department))]
         .sort((first, second) => first.localeCompare(second));
-      const assignableWarehouses = [...new Set(IMS.warehouseMaster())]
+      const assignableWarehouses = [...new Set(BOS.warehouseMaster())]
         .sort((first, second) => first.localeCompare(second));
 
       warehouseSelect.innerHTML = `<option value="">All warehouses</option>${warehouses.map((name) =>
@@ -380,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `warehouse-stock-${IMS.todayISO()}.csv`;
+    link.download = `warehouse-stock-${BOS.todayISO()}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();

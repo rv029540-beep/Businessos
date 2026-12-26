@@ -17,11 +17,11 @@ document.addEventListener('DOMContentLoaded', function () {
   let editingQrRowId = null;
   let extraRowCounter = 0;
   const pendingItemChoices = new Map();
-  const esc = IMS.esc;
+  const esc = BOS.esc;
 
   function loadVendors() {
     try {
-      const storedAccounts = localStorage.getItem('softManagerAccounts');
+      const storedAccounts = localStorage.getItem('businessOsAccounts');
       const accounts = storedAccounts ? JSON.parse(storedAccounts) : [];
       if (!Array.isArray(accounts)) throw new Error('Saved account data must be a list.');
       vendors = accounts.filter((account) =>
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function itemMasterRecord(code) {
-    return IMS.items().find((entry) => String(entry.code) === String(code));
+    return BOS.items().find((entry) => String(entry.code) === String(code));
   }
 
   function itemMasterGstRate(item) {
@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const hasComponentRate = item.gstComponentRate !== undefined &&
       item.gstComponentRate !== null && String(item.gstComponentRate).trim() !== '';
     const hasLegacyRate = item.gst !== undefined && item.gst !== null && String(item.gst).trim() !== '';
-    return hasComponentRate || hasLegacyRate ? IMS.itemGstTotalRate(item) : null;
+    return hasComponentRate || hasLegacyRate ? BOS.itemGstTotalRate(item) : null;
   }
 
   function quotationLineGstRate(savedLine, item) {
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const options = document.getElementById('qrPendingItemOptions');
     pendingItemChoices.clear();
     const rows = [];
-    IMS.rfqAll().forEach((rfq) => {
+    BOS.rfqAll().forEach((rfq) => {
       if (String(rfq.id) === String(selectedRfqId) || rfqStatus(rfq) === 'Closed') return;
       (rfq.lines || []).forEach((line, index) => {
         const balance = Math.max(0, (Number(line.qty) || 0) - (Number(line.consumed) || 0));
@@ -129,14 +129,14 @@ document.addEventListener('DOMContentLoaded', function () {
     row.dataset.qrExtraRow = 'true';
     row.dataset.qrIndex = String(index);
     row.title = 'Type an item and choose a matching pending RFQ';
-    row.innerHTML = `<td>-</td><td>-</td><td><input class="ims-lines-input" type="text" list="qrPendingItemOptions" data-qr-pending-search="true" placeholder="-" aria-label="Find item in pending RFQs"></td>
+    row.innerHTML = `<td>-</td><td>-</td><td><input class="bos-lines-input" type="text" list="qrPendingItemOptions" data-qr-pending-search="true" placeholder="-" aria-label="Find item in pending RFQs"></td>
       <td>-</td><td>-</td><td>-</td><td>0</td>
-      <td><input class="ims-lines-input" type="number" min="0" step="any" value="0" data-qr-qty="${index}" aria-label="Received quantity for added item"></td>
-      <td><input class="ims-lines-input" type="number" min="0" step="any" value="0" data-qr-rate="${index}" aria-label="Rate for added item"></td>
-      <td><input class="ims-lines-input" type="number" min="0" max="100" step="any" value="0" data-qr-gst-rate="${index}" aria-label="GST percentage for added item"></td>
-      <td><input class="ims-lines-input" type="number" min="0" step="0.01" value="0" data-qr-cgst="${index}" readonly></td>
-      <td><input class="ims-lines-input" type="number" min="0" step="0.01" value="0" data-qr-sgst="${index}" readonly></td>
-      <td><input class="ims-lines-input" type="number" min="0" step="0.01" value="0" data-qr-igst="${index}" readonly></td>
+      <td><input class="bos-lines-input" type="number" min="0" step="any" value="0" data-qr-qty="${index}" aria-label="Received quantity for added item"></td>
+      <td><input class="bos-lines-input" type="number" min="0" step="any" value="0" data-qr-rate="${index}" aria-label="Rate for added item"></td>
+      <td><input class="bos-lines-input" type="number" min="0" max="100" step="any" value="0" data-qr-gst-rate="${index}" aria-label="GST percentage for added item"></td>
+      <td><input class="bos-lines-input" type="number" min="0" step="0.01" value="0" data-qr-cgst="${index}" readonly></td>
+      <td><input class="bos-lines-input" type="number" min="0" step="0.01" value="0" data-qr-sgst="${index}" readonly></td>
+      <td><input class="bos-lines-input" type="number" min="0" step="0.01" value="0" data-qr-igst="${index}" readonly></td>
       <td data-qr-taxable="${index}">0.00</td><td><button class="action-btn has-label" type="button" data-remove-qr-row aria-label="Remove item row">Remove</button></td>`;
     addNumberPlaceholders(row);
     afterRow.after(row);
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function rfqStatus(rfq) {
-    return IMS.rfqStatus(rfq);
+    return BOS.rfqStatus(rfq);
   }
 
   function showTab(tab) {
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
     el.qrFormView.hidden = true;
   }
 
-  function linkedPurchaseOrders(qr, orders = IMS.purchaseOrders()) {
+  function linkedPurchaseOrders(qr, orders = BOS.purchaseOrders()) {
     const quotationId = String(qr.id || '');
     const quotationNo = String(qr.no || '').trim().toLowerCase();
     return orders.filter((order) =>
@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function render() {
-    const vouchers = IMS.qrAll().slice().reverse();
+    const vouchers = BOS.qrAll().slice().reverse();
     el.qrAllBody.innerHTML = vouchers.length ? vouchers.map((qr, index) => {
       const isEditing = String(editingQrRowId) === String(qr.id);
       const currentSupplier = String(qr.supplier || '').trim();
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <td>${vouchers.length - index}</td>
         <td>${isEditing
           ? `<input type="date" value="${esc(qr.date || '')}" data-qr-inline-date aria-label="Quotation date">`
-          : esc(IMS.fmtDate(qr.date))}</td>
+          : esc(BOS.fmtDate(qr.date))}</td>
         <td>${esc(qr.no)}</td><td>${esc(qr.rfqNo)}</td>
         <td>${isEditing
           ? `<select data-qr-inline-supplier aria-label="Quotation supplier">${supplierOptions}</select>`
@@ -317,9 +317,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }).join('') : '<tr><td colspan="8">No quotation receive vouchers yet.</td></tr>';
     el.qrCount.textContent = String(vouchers.length);
 
-    const pending = IMS.rfqAll().filter((rfq) => rfqStatus(rfq) !== 'Closed');
+    const pending = BOS.rfqAll().filter((rfq) => rfqStatus(rfq) !== 'Closed');
     el.pendingRfqBody.innerHTML = pending.length ? pending.map((rfq, index) => `
-      <tr data-open-pending-rfq="${esc(rfq.id)}"><td>${index + 1}</td><td>${esc(IMS.fmtDate(rfq.date))}</td><td>${esc(rfq.no)}</td>
+      <tr data-open-pending-rfq="${esc(rfq.id)}"><td>${index + 1}</td><td>${esc(BOS.fmtDate(rfq.date))}</td><td>${esc(rfq.no)}</td>
       <td>${(rfq.lines || []).filter((line) => Math.max(0, Number(line.qty) - Number(line.consumed || 0)) > 0).length}</td><td>${esc(rfqStatus(rfq))}</td>
       <td><button class="action-btn has-label" type="button" data-receive-quotation="${esc(rfq.id)}">Receive</button></td></tr>
     `).join('') : '<tr><td colspan="6">No pending RFQs.</td></tr>';
@@ -355,7 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function openForm(rfqId, savedQr = null) {
-    const rfqList = IMS.rfqAll();
+    const rfqList = BOS.rfqAll();
     const rfq = rfqList.find((entry) => String(entry.id) === String(rfqId))
       || (savedQr ? rfqList.find((entry) => String(entry.no || '') === String(savedQr.rfqNo || '')) : null);
     if (!rfq) return message('RFQ not found.', true);
@@ -365,9 +365,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const formTitle = el.qrFormView.querySelector('.erp-card-header > h2');
     if (formTitle) formTitle.textContent = savedQr ? 'Edit Quotation Receive' : 'Receive Quotation';
     el.qrSaveBtn.textContent = savedQr ? 'Update Quotation' : 'Save Quotation';
-    const date = savedQr?.date || IMS.todayISO();
+    const date = savedQr?.date || BOS.todayISO();
     el.qrDate.value = date;
-    el.qrVoucherNo.value = savedQr?.no || IMS.peekNo('QRU', date);
+    el.qrVoucherNo.value = savedQr?.no || BOS.peekNo('QRU', date);
     el.qrRfqNo.value = rfq.no;
     el.qrTaxType.value = savedQr?.taxType === 'inter' ? 'inter' : 'intra';
     const existingSupplier = savedQr?.supplier || rfq.supplier || '';
@@ -395,12 +395,12 @@ document.addEventListener('DOMContentLoaded', function () {
       return `<tr data-qr-line-index="${index}" title="Right-click to remove this item from the quotation"><td>${esc(displayValue(category))}</td><td>${esc(displayValue(brand))}</td>
         <td>${esc(displayValue(itemLabel))}</td><td>${esc(displayValue(description))}</td><td>${esc(displayValue(line.unit))}</td>
         <td>${esc(displayValue(currentStock))}</td><td>${balance}</td>
-        <td><input class="ims-lines-input" type="number" min="0" max="${balance}" step="any" value="${savedQr ? previousQty : balance}" data-qr-qty="${index}" aria-label="Received quantity for ${esc(line.name)}"></td>
-        <td><input class="ims-lines-input" type="number" min="0" step="any" value="${Number(savedLine?.rate) || 0}" data-qr-rate="${index}" aria-label="Rate for ${esc(line.name)}"></td>
-        <td><input class="ims-lines-input" type="number" min="0" max="100" step="any" value="${gstRate}" data-qr-gst-rate="${index}" aria-label="GST percentage for ${esc(line.name)}"></td>
-        <td><input class="ims-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.cgst)}" data-qr-cgst="${index}" aria-label="CGST rate for ${esc(line.name)}" readonly></td>
-        <td><input class="ims-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.sgst)}" data-qr-sgst="${index}" aria-label="SGST rate for ${esc(line.name)}" readonly></td>
-        <td><input class="ims-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.igst)}" data-qr-igst="${index}" aria-label="IGST rate for ${esc(line.name)}" readonly></td>
+        <td><input class="bos-lines-input" type="number" min="0" max="${balance}" step="any" value="${savedQr ? previousQty : balance}" data-qr-qty="${index}" aria-label="Received quantity for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="number" min="0" step="any" value="${Number(savedLine?.rate) || 0}" data-qr-rate="${index}" aria-label="Rate for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="number" min="0" max="100" step="any" value="${gstRate}" data-qr-gst-rate="${index}" aria-label="GST percentage for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.cgst)}" data-qr-cgst="${index}" aria-label="CGST rate for ${esc(line.name)}" readonly></td>
+        <td><input class="bos-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.sgst)}" data-qr-sgst="${index}" aria-label="SGST rate for ${esc(line.name)}" readonly></td>
+        <td><input class="bos-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.igst)}" data-qr-igst="${index}" aria-label="IGST rate for ${esc(line.name)}" readonly></td>
         <td data-qr-taxable="${index}">${taxableAmount.toFixed(2)}</td>
         <td><button class="action-btn has-label" type="button" data-remove-qr-row aria-label="Remove ${esc(line.name)} from quotation">Remove</button></td></tr>`;
     }).join('');
@@ -420,7 +420,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const description = savedLine.description || sourceLine.description || item?.description || '';
         const gstRate = quotationLineGstRate(savedLine, item);
         const taxRates = splitTaxRates(gstRate, el.qrTaxType.value);
-        el.qrLinesBody.insertAdjacentHTML('beforeend', `<tr data-qr-extra-row="true" data-qr-index="${index}" data-source-rfq-id="${esc(savedLine.sourceRfqId || '')}" data-source-line-index="${sourceIndex}" data-source-rfq-no="${esc(savedLine.sourceRfqNo || source?.no || '')}" data-line="${esc(JSON.stringify(sourceLine))}" title="Right-click to remove this item from the quotation"><td>${esc(displayValue(category))}</td><td>${esc(displayValue(brand))}</td><td><input class="ims-lines-input" type="text" list="qrPendingItemOptions" data-qr-pending-search="true" value="${esc(label)}" aria-label="Selected pending RFQ item"></td><td>${esc(displayValue(description))}</td><td>${esc(displayValue(savedLine.unit || sourceLine.unit))}</td><td>${esc(displayValue(currentStock))}</td><td>${balance}</td><td><input class="ims-lines-input" type="number" min="0" max="${balance}" step="any" value="${Number(savedLine.qty) || 0}" data-qr-qty="${index}"></td><td><input class="ims-lines-input" type="number" min="0" step="any" value="${Number(savedLine.rate) || 0}" data-qr-rate="${index}"></td><td><input class="ims-lines-input" type="number" min="0" max="100" step="any" value="${gstRate}" data-qr-gst-rate="${index}"></td><td><input class="ims-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.cgst)}" data-qr-cgst="${index}" aria-label="CGST rate" readonly></td><td><input class="ims-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.sgst)}" data-qr-sgst="${index}" aria-label="SGST rate" readonly></td><td><input class="ims-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.igst)}" data-qr-igst="${index}" aria-label="IGST rate" readonly></td><td data-qr-taxable="${index}">${taxable.toFixed(2)}</td><td><button class="action-btn has-label" type="button" data-remove-qr-row aria-label="Remove ${esc(savedLine.name || 'item')} from quotation">Remove</button></td></tr>`);
+        el.qrLinesBody.insertAdjacentHTML('beforeend', `<tr data-qr-extra-row="true" data-qr-index="${index}" data-source-rfq-id="${esc(savedLine.sourceRfqId || '')}" data-source-line-index="${sourceIndex}" data-source-rfq-no="${esc(savedLine.sourceRfqNo || source?.no || '')}" data-line="${esc(JSON.stringify(sourceLine))}" title="Right-click to remove this item from the quotation"><td>${esc(displayValue(category))}</td><td>${esc(displayValue(brand))}</td><td><input class="bos-lines-input" type="text" list="qrPendingItemOptions" data-qr-pending-search="true" value="${esc(label)}" aria-label="Selected pending RFQ item"></td><td>${esc(displayValue(description))}</td><td>${esc(displayValue(savedLine.unit || sourceLine.unit))}</td><td>${esc(displayValue(currentStock))}</td><td>${balance}</td><td><input class="bos-lines-input" type="number" min="0" max="${balance}" step="any" value="${Number(savedLine.qty) || 0}" data-qr-qty="${index}"></td><td><input class="bos-lines-input" type="number" min="0" step="any" value="${Number(savedLine.rate) || 0}" data-qr-rate="${index}"></td><td><input class="bos-lines-input" type="number" min="0" max="100" step="any" value="${gstRate}" data-qr-gst-rate="${index}"></td><td><input class="bos-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.cgst)}" data-qr-cgst="${index}" aria-label="CGST rate" readonly></td><td><input class="bos-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.sgst)}" data-qr-sgst="${index}" aria-label="SGST rate" readonly></td><td><input class="bos-lines-input" type="number" min="0" step="any" value="${formatTaxRate(taxRates.igst)}" data-qr-igst="${index}" aria-label="IGST rate" readonly></td><td data-qr-taxable="${index}">${taxable.toFixed(2)}</td><td><button class="action-btn has-label" type="button" data-remove-qr-row aria-label="Remove ${esc(savedLine.name || 'item')} from quotation">Remove</button></td></tr>`);
       });
     }
     while (el.qrLinesBody.rows.length < 5) {
@@ -440,8 +440,8 @@ document.addEventListener('DOMContentLoaded', function () {
   el.tabPendingRfq.addEventListener('click', () => showTab('pending'));
 
   async function saveInlineQuotation(row, qrId) {
-    const original = IMS.qrAll();
-    const originalOrders = IMS.purchaseOrders();
+    const original = BOS.qrAll();
+    const originalOrders = BOS.purchaseOrders();
     const qr = original.find((entry) => String(entry.id) === String(qrId));
     if (!qr) return message('This quotation no longer exists. Refresh the voucher list and try again.', true);
 
@@ -462,12 +462,12 @@ document.addEventListener('DOMContentLoaded', function () {
     );
     const updatedOrders = syncLinkedPurchaseOrders(originalOrders, qr, updatedQr, vendor, false);
     try {
-      IMS.qrSave(updated);
-      IMS.purchaseOrdersSave(updatedOrders);
+      BOS.qrSave(updated);
+      BOS.purchaseOrdersSave(updatedOrders);
       await window.APP_STORAGE.flush();
     } catch (error) {
-      IMS.qrSave(original);
-      IMS.purchaseOrdersSave(originalOrders);
+      BOS.qrSave(original);
+      BOS.purchaseOrdersSave(originalOrders);
       console.error('Could not confirm inline quotation update.', error);
       return message(`Could not confirm quotation update: ${error?.message || 'Unknown database error'}. Check the database connection before retrying.`, true);
     }
@@ -501,7 +501,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const button = event.target.closest('[data-open-qr-button]');
     if (!button) return;
-    const qr = IMS.qrAll().find((entry) => String(entry.id) === button.dataset.openQrButton);
+    const qr = BOS.qrAll().find((entry) => String(entry.id) === button.dataset.openQrButton);
     if (qr) openForm(qr.rfqId, qr);
   });
   el.pendingRfqBody.addEventListener('click', (event) => {
@@ -554,7 +554,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (event.target.closest('button, input, select')) return;
     const row = event.target.closest('[data-open-qr]');
     if (!row) return;
-    const qr = IMS.qrAll().find((entry) => String(entry.id) === row.dataset.openQr);
+    const qr = BOS.qrAll().find((entry) => String(entry.id) === row.dataset.openQr);
     if (qr) openForm(qr.rfqId, qr);
   });
   el.qrLinesBody.addEventListener('input', updateTotal);
@@ -600,7 +600,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   el.qrTaxType.addEventListener('change', updateTaxInputs);
   el.qrDate.addEventListener('change', () => {
-    if (!editingQrId) el.qrVoucherNo.value = IMS.peekNo('QRU', el.qrDate.value);
+    if (!editingQrId) el.qrVoucherNo.value = BOS.peekNo('QRU', el.qrDate.value);
   });
   el.qrCancelBtn.addEventListener('click', () => {
     selectedRfqId = null;
@@ -609,11 +609,11 @@ document.addEventListener('DOMContentLoaded', function () {
     showTab(activeTab);
   });
   el.qrSaveBtn.addEventListener('click', async () => {
-    const rfqList = IMS.rfqAll();
+    const rfqList = BOS.rfqAll();
     const rfq = rfqList.find((entry) => String(entry.id) === String(selectedRfqId));
     if (!rfq) return message('RFQ not found.', true);
     const oldQr = editingQrId
-      ? IMS.qrAll().find((entry) => String(entry.id) === String(editingQrId))
+      ? BOS.qrAll().find((entry) => String(entry.id) === String(editingQrId))
       : null;
     if (editingQrId && !oldQr) return message('This Quotation Receive no longer exists. Refresh the voucher list and try again.', true);
     const supplier = el.qrSupplier.value.trim();
@@ -706,8 +706,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!lines.length) return message('Enter a received quantity greater than zero for at least one item.', true);
     const date = el.qrDate.value;
     const voucher = {
-      id: oldQr?.id || IMS.uid(),
-      no: oldQr?.no || IMS.nextNo('QRU', date),
+      id: oldQr?.id || BOS.uid(),
+      no: oldQr?.no || BOS.nextNo('QRU', date),
       date,
       rfqId: rfq.id,
       rfqNo: rfq.no,
@@ -717,8 +717,8 @@ document.addEventListener('DOMContentLoaded', function () {
       total,
       linkStatus: 'Pending'
     };
-    const originalQrList = IMS.qrAll();
-    const originalOrders = IMS.purchaseOrders();
+    const originalQrList = BOS.qrAll();
+    const originalOrders = BOS.purchaseOrders();
     let updatedOrders;
     try {
       updatedOrders = syncLinkedPurchaseOrders(originalOrders, oldQr, voucher, selectedVendor, true);
@@ -749,17 +749,17 @@ document.addEventListener('DOMContentLoaded', function () {
         adjustConsumed(source, Number(line.sourceLineIndex), Number(line.qty) || 0);
       });
       updatedRfqs.forEach((entry) => { entry.linkStatus = rfqStatus(entry); });
-      IMS.rfqSave(updatedRfqs);
-      IMS.qrSave(oldQr
+      BOS.rfqSave(updatedRfqs);
+      BOS.qrSave(oldQr
         ? originalQrList.map((entry) => String(entry.id) === String(oldQr.id) ? voucher : entry)
         : [...originalQrList, voucher]);
-      IMS.purchaseOrdersSave(updatedOrders);
+      BOS.purchaseOrdersSave(updatedOrders);
       await window.APP_STORAGE.flush();
     } catch (error) {
       console.error('Could not confirm quotation receive save.', error);
-      IMS.rfqSave(rfqList);
-      IMS.qrSave(originalQrList);
-      IMS.purchaseOrdersSave(originalOrders);
+      BOS.rfqSave(rfqList);
+      BOS.qrSave(originalQrList);
+      BOS.purchaseOrdersSave(originalOrders);
       message(`Could not confirm quotation save: ${error?.message || 'Unknown database error'}. Check the database connection before retrying.`, true);
       return;
     } finally {

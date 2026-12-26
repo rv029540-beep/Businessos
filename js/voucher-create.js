@@ -13,20 +13,20 @@ document.addEventListener('DOMContentLoaded', function () {
   const appStorageReady = window.APP_STORAGE_READY || Promise.resolve();
   let storageReady = !window.APP_STORAGE_READY;
   if (isDesignPreview) {
-    IMS.setEmployeeOptions = (select) => {
+    BOS.setEmployeeOptions = (select) => {
       select.replaceChildren(new Option('Select employee / requested by', ''));
     };
-    IMS.departmentMaster = () => ['MEP', 'Civil', 'Housekeeping'];
-    IMS.warehouseMaster = () => ['Umbrella', 'Main Warehouse', 'Central Store'];
-    IMS.items = () => [];
+    BOS.departmentMaster = () => ['MEP', 'Civil', 'Housekeeping'];
+    BOS.warehouseMaster = () => ['Umbrella', 'Main Warehouse', 'Central Store'];
+    BOS.items = () => [];
   }
 
-  IMS.setEmployeeOptions(requestedByField);
-  const departmentOptions = IMS.departmentMaster();
-  const warehouseOptions = IMS.warehouseMaster();
+  BOS.setEmployeeOptions(requestedByField);
+  const departmentOptions = BOS.departmentMaster();
+  const warehouseOptions = BOS.warehouseMaster();
   const warehouseSelect = document.getElementById('warehouse');
   warehouseSelect.innerHTML = `<option value="">Select warehouse</option>${warehouseOptions.map((warehouse) =>
-    `<option value="${IMS.esc(warehouse)}">${IMS.esc(warehouse)}</option>`
+    `<option value="${BOS.esc(warehouse)}">${BOS.esc(warehouse)}</option>`
   ).join('')}`;
   function renderDepartmentOptions() {
     ['department', 'toDepartment'].forEach((id) => {
@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!departmentSelect) return;
       const selectedDepartment = departmentSelect.value;
       const options = departmentOptions.map((department) =>
-        `<option value="${IMS.esc(department)}">${IMS.esc(department)}</option>`
+        `<option value="${BOS.esc(department)}">${BOS.esc(department)}</option>`
       ).join('');
       departmentSelect.innerHTML = `<option value="">Select department</option>${options}`;
       if (departmentOptions.includes(selectedDepartment)) departmentSelect.value = selectedDepartment;
@@ -83,10 +83,10 @@ document.addEventListener('DOMContentLoaded', function () {
       !cacheKey || String(voucher.docNo || '') !== cacheKey
     );
     const stockByCode = WarehouseStockReport.availableStockByCode(
-      IMS.items(),
-      readStoredArray('ims_mrn'),
+      BOS.items(),
+      readStoredArray('bos_mrn'),
       vouchers,
-      readStoredArray('ims_warehouse_opening_assignments')
+      readStoredArray('bos_warehouse_opening_assignments')
     );
     availableStockCache.set(cacheKey, stockByCode);
     return stockByCode;
@@ -94,11 +94,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   window.addEventListener('storage', (event) => {
     const inventoryKeys = [
-      'ims_items',
-      'softManagerItems',
-      'ims_mrn',
+      'bos_items',
+      'businessOsItems',
+      'bos_mrn',
       'materialRequisitionVouchers',
-      'ims_warehouse_opening_assignments'
+      'bos_warehouse_opening_assignments'
     ];
     if (event.key && !inventoryKeys.some((key) =>
       event.key === key || event.key.endsWith(`:${key}`)
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   function itemOptionsHtml(selectedCode = '') {
-    const items = IMS.items();
+    const items = BOS.items();
     const availableStock = getAvailableStockByCode();
     const selected = normalizeCode(selectedCode);
     const eligibleItems = items.filter((item) => {
@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     const prompt = eligibleItems.length ? 'Select saved item' : 'No items currently in stock';
     return `<option value="">${prompt}</option>${eligibleItems.map((item) =>
-      `<option value="${IMS.esc(item.code)}"${normalizeCode(item.code) === selected ? ' selected' : ''}>${IMS.esc(item.name)}</option>`
+      `<option value="${BOS.esc(item.code)}"${normalizeCode(item.code) === selected ? ' selected' : ''}>${BOS.esc(item.name)}</option>`
     ).join('')}`;
   }
 
@@ -201,7 +201,7 @@ document.addEventListener('DOMContentLoaded', function () {
       [0, 2, 3, 5].forEach((index) => { inputs[index].value = ''; });
       return;
     }
-    const item = IMS.items().find((entry) => normalizeCode(entry.code) === code);
+    const item = BOS.items().find((entry) => normalizeCode(entry.code) === code);
     if (!item) {
       itemSelect.value = '';
       row.dataset.itemCode = '';
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function collectItems() {
-    const masterItems = new Map(IMS.items().map((item) => [normalizeCode(item.code), item]));
+    const masterItems = new Map(BOS.items().map((item) => [normalizeCode(item.code), item]));
     return Array.from(itemsBody.rows).map((row) => {
       const values = Array.from(row.querySelectorAll('input, select')).map((input) => input.value.trim());
       const masterItem = masterItems.get(normalizeCode(row.dataset.itemCode));
@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!status) {
       status = document.createElement('p');
       status.id = 'voucherStatus';
-      status.className = 'ims-message';
+      status.className = 'bos-message';
       status.setAttribute('role', 'status');
       document.querySelector('.voucher-footer')?.appendChild(status);
     }
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const field = document.getElementById(id);
       if (field) field.selectedIndex = 0;
     });
-    IMS.setEmployeeOptions(requestedByField);
+    BOS.setEmployeeOptions(requestedByField);
     ['narration'].forEach((id) => {
       const field = document.getElementById(id);
       if (field) field.value = '';
@@ -274,7 +274,7 @@ document.addEventListener('DOMContentLoaded', function () {
     currentDocNo = voucher.docNo;
     docNoField.value = voucher.docNo;
     dateField.value = voucher.date || localDateString();
-    IMS.setEmployeeOptions(requestedByField, voucher.requestedBy || voucher.authorizedPerson || '');
+    BOS.setEmployeeOptions(requestedByField, voucher.requestedBy || voucher.authorizedPerson || '');
     ['warehouse', 'department', 'location', 'narration', 'requestType', 'requestedBlock', 'receivingBlock', 'toDepartment']
       .forEach((id) => {
         const field = document.getElementById(id);
@@ -297,7 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
       window.alert('Add at least one item with an item name and quantity greater than zero.');
       return null;
     }
-    const masterItems = new Map(IMS.items().map((item) => [normalizeCode(item.code), item]));
+    const masterItems = new Map(BOS.items().map((item) => [normalizeCode(item.code), item]));
     const requestedByCode = new Map();
     for (const line of items) {
       const code = normalizeCode(line.code);
@@ -475,15 +475,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
   appStorageReady.then(() => {
     storageReady = true;
-    IMS.setEmployeeOptions(requestedByField);
+    BOS.setEmployeeOptions(requestedByField);
     const currentWarehouse = warehouseSelect.value;
     const currentDepartment = document.getElementById('department')?.value || '';
-    const readyWarehouses = IMS.warehouseMaster();
+    const readyWarehouses = BOS.warehouseMaster();
     warehouseSelect.innerHTML = `<option value="">Select warehouse</option>${readyWarehouses.map((warehouse) =>
-      `<option value="${IMS.esc(warehouse)}">${IMS.esc(warehouse)}</option>`
+      `<option value="${BOS.esc(warehouse)}">${BOS.esc(warehouse)}</option>`
     ).join('')}`;
     if (readyWarehouses.includes(currentWarehouse)) warehouseSelect.value = currentWarehouse;
-    departmentOptions.splice(0, departmentOptions.length, ...IMS.departmentMaster());
+    departmentOptions.splice(0, departmentOptions.length, ...BOS.departmentMaster());
     renderDepartmentOptions();
     const departmentField = document.getElementById('department');
     if (departmentOptions.includes(currentDepartment) && departmentField) departmentField.value = currentDepartment;

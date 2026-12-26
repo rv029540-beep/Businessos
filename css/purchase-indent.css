@@ -267,7 +267,7 @@
 }
 
 /* Tabs */
-.ims-tabs {
+.bos-tabs {
   display: flex;
   gap: 8px;
 }

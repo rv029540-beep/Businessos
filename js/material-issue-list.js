@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const message = $('issueListMessage');
   const listSearch = $('issueListSearch');
 
-  if (!allBody || !pendingBody || !window.IMS) return;
+  if (!allBody || !pendingBody || !window.BOS) return;
 
   const VOUCHERS_KEY = 'materialRequisitionVouchers';
   const approvedStatuses = new Set(['approved', 'authorized', 'issued', 'completed']);
@@ -72,28 +72,28 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     allBody.innerHTML = filteredAll.length ? filteredAll.map((v, index) => `
-      <tr data-doc-no="${IMS.esc(v.docNo)}" style="cursor:pointer">
+      <tr data-doc-no="${BOS.esc(v.docNo)}" style="cursor:pointer">
         <td>${index + 1}</td>
-        <td><strong>${IMS.esc(v.docNo)}</strong></td>
-        <td>${IMS.fmtDate(v.date)}</td>
-        <td>${IMS.esc(v.department)}</td>
-        <td>${IMS.esc(v.requestedBy)}</td>
-        <td><span class="status-badge ${voucherStatusClass(v)}">${IMS.esc(voucherStatus(v))}</span></td>
+        <td><strong>${BOS.esc(v.docNo)}</strong></td>
+        <td>${BOS.fmtDate(v.date)}</td>
+        <td>${BOS.esc(v.department)}</td>
+        <td>${BOS.esc(v.requestedBy)}</td>
+        <td><span class="status-badge ${voucherStatusClass(v)}">${BOS.esc(voucherStatus(v))}</span></td>
         <td style="text-align:center">
-            <button class="btn-secondary" style="padding: 4px 12px; font-size: 12px;" type="button" data-open-doc="${IMS.esc(v.docNo)}" data-return-to="all">View</button>
+            <button class="btn-secondary" style="padding: 4px 12px; font-size: 12px;" type="button" data-open-doc="${BOS.esc(v.docNo)}" data-return-to="all">View</button>
         </td>
       </tr>
     `).join('') : '<tr><td colspan="7" style="text-align:center; padding: 20px;">No vouchers found.</td></tr>';
 
     pendingBody.innerHTML = filteredPending.length ? filteredPending.map((v, index) => `
-      <tr data-doc-no="${IMS.esc(v.docNo)}" style="cursor:pointer">
+      <tr data-doc-no="${BOS.esc(v.docNo)}" style="cursor:pointer">
         <td>${index + 1}</td>
-        <td><strong>${IMS.esc(v.docNo)}</strong></td>
-        <td>${IMS.fmtDate(v.date)}</td>
-        <td>${IMS.esc(v.department)}</td>
-        <td>${IMS.esc(v.requestedBy)}</td>
+        <td><strong>${BOS.esc(v.docNo)}</strong></td>
+        <td>${BOS.fmtDate(v.date)}</td>
+        <td>${BOS.esc(v.department)}</td>
+        <td>${BOS.esc(v.requestedBy)}</td>
         <td style="text-align:center">
-            <button class="btn-secondary" style="padding: 4px 12px; font-size: 12px;" type="button" data-open-doc="${IMS.esc(v.docNo)}" data-return-to="pending">Open Issue Voucher</button>
+            <button class="btn-secondary" style="padding: 4px 12px; font-size: 12px;" type="button" data-open-doc="${BOS.esc(v.docNo)}" data-return-to="pending">Open Issue Voucher</button>
         </td>
       </tr>
     `).join('') : '<tr><td colspan="6" style="text-align:center; padding: 20px;">No pending vouchers.</td></tr>';

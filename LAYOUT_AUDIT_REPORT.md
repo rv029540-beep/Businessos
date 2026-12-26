@@ -2,7 +2,7 @@
 
 **Audit Date**: 2026-12-16
 **Project**: Business OS ERP
-**Location**: /Users/ramveerverma/Downloads/softmanager-main
+**Location**: /Users/ramveerverma/Downloads/businessos-main
 
 ---
 

@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const warehouseBillingAddressInput = document.getElementById('poBillingAddress');
   const poFormTitle = poFormView?.querySelector('.erp-card-header > h2');
   const saveOrderButton = document.getElementById('saveOrderBtn');
-  const esc = IMS.esc;
+  const esc = BOS.esc;
 
   if (!orderId || !poNo || !orderDate || !sourceQuotation || !supplierInput || !supplierAccounts
       || !vendorAccountDetails || !vendorAccountMessage || !linesBody || !totalAmount || !poMessage
@@ -51,15 +51,15 @@ document.addEventListener('DOMContentLoaded', function () {
   let editingOrderId = null;
   let editingPoRowId = null;
   let activeTab = 'all';
-  const warehouseRecords = IMS.warehouseRecords();
+  const warehouseRecords = BOS.warehouseRecords();
   const warehouseOptions = warehouseRecords.map((warehouse) => warehouse.name);
   warehouseSelect.innerHTML = `<option value="">Select warehouse</option>${warehouseOptions.map((warehouse) =>
     `<option value="${esc(warehouse)}">${esc(warehouse)}</option>`
   ).join('')}`;
   const employeeInput = document.getElementById('poEmployee');
   const requestedByInput = document.getElementById('poRequestedBy');
-  IMS.setEmployeeOptions(employeeInput);
-  IMS.setEmployeeOptions(requestedByInput);
+  BOS.setEmployeeOptions(employeeInput);
+  BOS.setEmployeeOptions(requestedByInput);
   function resolveShippingAddress(warehouse, savedAddress) {
     const legacyBillingAddress = [warehouse?.address, warehouse?.city, warehouse?.state, warehouse?.pincode]
       .filter(Boolean).join(', ');
@@ -88,19 +88,19 @@ document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('poStoreMobile').value = warehouse?.phone || '';
     }
   }
-  const today = IMS.todayISO();
-  const linkedQuotationIds = () => new Set(IMS.purchaseOrders().map((order) => String(order.quotationId || '')));
+  const today = BOS.todayISO();
+  const linkedQuotationIds = () => new Set(BOS.purchaseOrders().map((order) => String(order.quotationId || '')));
   const pendingQuotations = () => {
     const linkedIds = linkedQuotationIds();
-    const linkedNumbers = new Set(IMS.purchaseOrders().map((order) => String(order.quotationNo || '').toLowerCase()));
-    return IMS.qrAll().filter((quotation) =>
+    const linkedNumbers = new Set(BOS.purchaseOrders().map((order) => String(order.quotationNo || '').toLowerCase()));
+    return BOS.qrAll().filter((quotation) =>
       !linkedIds.has(String(quotation.id))
       && !linkedNumbers.has(String(quotation.no || '').toLowerCase())
     );
   };
 
   function renderLists() {
-    const allOrders = IMS.purchaseOrders().slice().reverse();
+    const allOrders = BOS.purchaseOrders().slice().reverse();
     const itemQuery = (poFilterItem?.value || '').trim().toLocaleLowerCase();
     const numberQuery = (poFilterNumber?.value || '').trim().toLocaleLowerCase();
     const vendorQuery = (poFilterVendor?.value || '').trim().toLocaleLowerCase();
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <td>${esc(order.no)}</td>
         <td>${isEditing
           ? `<input type="date" value="${esc(order.date || '')}" data-po-inline-date aria-label="Purchase order date">`
-          : esc(IMS.fmtDate(order.date))}</td>
+          : esc(BOS.fmtDate(order.date))}</td>
         <td>${isEditing
           ? `<select data-po-inline-supplier aria-label="Purchase order supplier">${supplierOptions}</select>`
           : esc(order.supplier)}</td>
@@ -160,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function () {
     pendingQrBody.innerHTML = quotations.length ? quotations.map((quotation, index) => `
       <tr data-open-pending-qr="${esc(quotation.id)}">
         <td>${index + 1}</td>
-        <td>${esc(IMS.fmtDate(quotation.date))}</td>
+        <td>${esc(BOS.fmtDate(quotation.date))}</td>
         <td>${esc(quotation.no)}</td>
         <td>${esc(quotation.supplier)}</td>
         <td>${(Number(quotation.total) || 0).toFixed(2)}</td>
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   async function saveInlineOrder(row, orderIdToSave) {
-      const original = IMS.purchaseOrders();
+      const original = BOS.purchaseOrders();
       const order = original.find((entry) => String(entry.id) === String(orderIdToSave));
       if (!order) return message('This purchase order no longer exists. Refresh the voucher list and try again.', true);
 
@@ -204,10 +204,10 @@ document.addEventListener('DOMContentLoaded', function () {
         };
       });
       try {
-        IMS.purchaseOrdersSave(updated);
+        BOS.purchaseOrdersSave(updated);
         await window.APP_STORAGE.flush();
       } catch (error) {
-        IMS.purchaseOrdersSave(original);
+        BOS.purchaseOrdersSave(original);
         console.error('Could not confirm inline purchase order update.', error);
         return message(`Could not confirm purchase order update: ${error?.message || 'Unknown database error'}. Check the database connection before retrying.`, true);
       }
@@ -284,17 +284,17 @@ document.addEventListener('DOMContentLoaded', function () {
     if (poFormTitle) poFormTitle.textContent = 'Create Purchase Order';
     if (saveOrderButton) saveOrderButton.textContent = 'Save Order';
     document.getElementById('printOrderBtn').hidden = true;
-    orderId.value = IMS.uid();
+    orderId.value = BOS.uid();
     orderDate.value = today;
-    poNo.value = IMS.peekNo('PO', today);
+    poNo.value = BOS.peekNo('PO', today);
     document.getElementById('poStatus').value = 'Pending';
     document.getElementById('orderNotes').value = '';
     [
       'poPaymentTerms', 'poLocation', 'poWarehouse', 'poQuotationDate', 'poBillingAddress',
       'poSupplierRefNo', 'poSupplierRefDate', 'poPlaceOfSupply', 'poReqNo', 'poStoreMobile'
     ].forEach((id) => { document.getElementById(id).value = ''; });
-    IMS.setEmployeeOptions(employeeInput);
-    IMS.setEmployeeOptions(requestedByInput);
+    BOS.setEmployeeOptions(employeeInput);
+    BOS.setEmployeeOptions(requestedByInput);
     warehouseSelect.selectedIndex = 0;
     updateWarehouseDetails();
     document.getElementById('poIsIgst').value = 'No';
@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function openSavedOrder(orderIdToEdit) {
-    const order = IMS.purchaseOrders().find((entry) => String(entry.id) === String(orderIdToEdit));
+    const order = BOS.purchaseOrders().find((entry) => String(entry.id) === String(orderIdToEdit));
     if (!order) return;
 
     editingOrderId = order.id;
@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function () {
     poNo.value = order.no;
     orderDate.value = order.date || '';
     if (![...sourceQuotation.options].some((option) => option.value === String(order.quotationId))) {
-      const quotation = IMS.qrAll().find((entry) => String(entry.id) === String(order.quotationId));
+      const quotation = BOS.qrAll().find((entry) => String(entry.id) === String(order.quotationId));
       const option = document.createElement('option');
       option.value = String(order.quotationId || '');
       option.textContent = `${order.quotationNo || quotation?.no || ''} — ${order.supplier}`;
@@ -336,9 +336,9 @@ document.addEventListener('DOMContentLoaded', function () {
       id: order.quotationId,
       no: order.quotationNo,
       supplier: order.supplier,
-      taxType: IMS.qrAll().find((entry) => String(entry.id) === String(order.quotationId))?.taxType,
+      taxType: BOS.qrAll().find((entry) => String(entry.id) === String(order.quotationId))?.taxType,
       lines: Array.isArray(order.lines) ? order.lines.map((orderLine) => {
-        const qrLine = IMS.qrAll()
+        const qrLine = BOS.qrAll()
           .find((entry) => String(entry.id) === String(order.quotationId))
           ?.lines?.find((entry) => String(entry.code) === String(orderLine.code));
         if (!qrLine || ['cgst', 'sgst', 'igst'].some((key) => Object.prototype.hasOwnProperty.call(orderLine, key))) {
@@ -368,8 +368,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     warehouseSelect.value = details.warehouse || '';
     updateWarehouseDetails(details);
-    IMS.setEmployeeOptions(employeeInput, details.employee || '');
-    IMS.setEmployeeOptions(requestedByInput, details.requestedBy || '');
+    BOS.setEmployeeOptions(employeeInput, details.employee || '');
+    BOS.setEmployeeOptions(requestedByInput, details.requestedBy || '');
     document.getElementById('poQuotationDate').value = details.quotationDate || '';
     document.getElementById('poSupplierRefNo').value = details.supplierRefNo || '';
     document.getElementById('poSupplierRefDate').value = details.supplierRefDate || '';
@@ -399,7 +399,7 @@ document.addEventListener('DOMContentLoaded', function () {
   ).join('');
 
   try {
-    const savedAccounts = localStorage.getItem('softManagerAccounts');
+    const savedAccounts = localStorage.getItem('businessOsAccounts');
     const parsedAccounts = savedAccounts ? JSON.parse(savedAccounts) : [];
     if (!Array.isArray(parsedAccounts)) throw new Error('Saved account data must be a list.');
     vendors = parsedAccounts.filter((account) =>
@@ -481,7 +481,7 @@ document.addEventListener('DOMContentLoaded', function () {
     selectedQuotation = quotation;
     sourceQuotation.value = quotation ? String(quotation.id) : '';
     const receivedQuotation = quotation
-      ? IMS.qrAll().find((entry) => String(entry.id) === String(quotation.id))
+      ? BOS.qrAll().find((entry) => String(entry.id) === String(quotation.id))
       : null;
     document.getElementById('poQuotationDate').value = receivedQuotation?.date || '';
     document.getElementById('poIsIgst').value = quotation?.taxType === 'inter' ? 'Yes' : 'No';
@@ -496,16 +496,16 @@ document.addEventListener('DOMContentLoaded', function () {
         <td>${esc(line.name)} (${esc(line.code)})</td>
         <td>${esc(line.description)}</td>
         <td>${esc(line.unit)}</td>
-        <td><input class="ims-lines-input" type="text" inputmode="decimal" value="${Number(line.qty) || 0}" data-po-qty="${index}" aria-label="Purchase order quantity for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="text" inputmode="decimal" value="${Number(line.qty) || 0}" data-po-qty="${index}" aria-label="Purchase order quantity for ${esc(line.name)}"></td>
         <td>${esc(quotation?.no)}</td>
-        <td><input class="ims-lines-input" type="text" inputmode="decimal" value="${Number(line.rate) || 0}" data-po-rate="${index}" aria-label="Rate for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="text" inputmode="decimal" value="${Number(line.rate) || 0}" data-po-rate="${index}" aria-label="Rate for ${esc(line.name)}"></td>
         <td data-po-gross="${index}">0.00</td>
-        <td><input class="ims-lines-input" type="text" inputmode="decimal" value="0" data-po-discount="${index}" aria-label="Discount for ${esc(line.name)}"></td>
-        <td><input class="ims-lines-input" type="text" inputmode="decimal" value="0" data-po-freight="${index}" aria-label="Freight charges for ${esc(line.name)}"></td>
-        <td><input class="ims-lines-input" type="text" inputmode="decimal" value="${gstRate}" data-po-gst-rate="${index}" aria-label="GST percentage for ${esc(line.name)}"></td>
-        <td><input class="ims-lines-input" type="number" min="0" step="0.01" value="${tax.cgst.toFixed(2)}" data-po-cgst="${index}" aria-label="CGST amount for ${esc(line.name)}" readonly></td>
-        <td><input class="ims-lines-input" type="number" min="0" step="0.01" value="${tax.sgst.toFixed(2)}" data-po-sgst="${index}" aria-label="SGST amount for ${esc(line.name)}" readonly></td>
-        <td><input class="ims-lines-input" type="number" min="0" step="0.01" value="${tax.igst.toFixed(2)}" data-po-igst="${index}" aria-label="IGST amount for ${esc(line.name)}" readonly></td>
+        <td><input class="bos-lines-input" type="text" inputmode="decimal" value="0" data-po-discount="${index}" aria-label="Discount for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="text" inputmode="decimal" value="0" data-po-freight="${index}" aria-label="Freight charges for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="text" inputmode="decimal" value="${gstRate}" data-po-gst-rate="${index}" aria-label="GST percentage for ${esc(line.name)}"></td>
+        <td><input class="bos-lines-input" type="number" min="0" step="0.01" value="${tax.cgst.toFixed(2)}" data-po-cgst="${index}" aria-label="CGST amount for ${esc(line.name)}" readonly></td>
+        <td><input class="bos-lines-input" type="number" min="0" step="0.01" value="${tax.sgst.toFixed(2)}" data-po-sgst="${index}" aria-label="SGST amount for ${esc(line.name)}" readonly></td>
+        <td><input class="bos-lines-input" type="number" min="0" step="0.01" value="${tax.igst.toFixed(2)}" data-po-igst="${index}" aria-label="IGST amount for ${esc(line.name)}" readonly></td>
         <td data-po-amount="${index}">0.00</td>
       </tr>`;
     }).join('');
@@ -542,12 +542,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (line.gstRate !== undefined && line.gstRate !== null && String(line.gstRate).trim() !== '') {
       return Math.max(0, Number(line.gstRate) || 0);
     }
-    const item = IMS.items().find((entry) => String(entry.code) === String(line.code));
+    const item = BOS.items().find((entry) => String(entry.code) === String(line.code));
     const taxableAmount = Number(line.taxableAmount)
       || (Number(line.qty) || 0) * (Number(line.rate) || 0);
     const savedTax = (Number(line.cgst) || 0) + (Number(line.sgst) || 0) + (Number(line.igst) || 0);
     if (taxableAmount > 0 && savedTax > 0) return savedTax / taxableAmount * 100;
-    return Math.max(0, IMS.itemGstTotalRate(item));
+    return Math.max(0, BOS.itemGstTotalRate(item));
   }
 
   function splitGstAmount(taxableValue, gstRate, taxType) {
@@ -603,14 +603,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function formatPrintDate(value) {
-    return value ? IMS.fmtDate(value) : '';
+    return value ? BOS.fmtDate(value) : '';
   }
 
   function printOrder(orderIdToPrint) {
-    const order = IMS.purchaseOrders().find((entry) => String(entry.id) === String(orderIdToPrint));
+    const order = BOS.purchaseOrders().find((entry) => String(entry.id) === String(orderIdToPrint));
     if (!order) return;
     const details = order.printDetails || {};
-    const quotation = IMS.qrAll().find((entry) => String(entry.id) === String(order.quotationId));
+    const quotation = BOS.qrAll().find((entry) => String(entry.id) === String(order.quotationId));
     const vendor = vendors.find((entry) => entry.name.trim().toLowerCase() === String(order.supplier || '').trim().toLowerCase());
     const warehouse = warehouseRecords.find((entry) => entry.name === details.warehouse);
     const lines = Array.isArray(order.lines) ? order.lines : [];
@@ -836,7 +836,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   sourceQuotation.addEventListener('change', () => {
-    const quotation = IMS.qrAll().find((entry) => String(entry.id) === sourceQuotation.value);
+    const quotation = BOS.qrAll().find((entry) => String(entry.id) === sourceQuotation.value);
     renderQuotationLines(quotation || null);
     message('', false);
   });
@@ -919,7 +919,7 @@ document.addEventListener('DOMContentLoaded', function () {
   supplierInput.addEventListener('input', () => updateVendorDetails());
   supplierInput.addEventListener('change', () => updateVendorDetails(true));
   orderDate.addEventListener('change', () => {
-    if (!editingOrderId) poNo.value = IMS.peekNo('PO', orderDate.value);
+    if (!editingOrderId) poNo.value = BOS.peekNo('PO', orderDate.value);
   });
 
   document.getElementById('saveOrderBtn')?.addEventListener('click', async (event) => {
@@ -944,7 +944,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return message('Warehouse GSTIN is required. Add it in Warehouse Master before saving this purchase order.', true);
     }
     const existingOrder = editingOrderId
-      ? IMS.purchaseOrders().find((entry) => String(entry.id) === String(editingOrderId))
+      ? BOS.purchaseOrders().find((entry) => String(entry.id) === String(editingOrderId))
       : null;
     if (editingOrderId && !existingOrder) {
       return message('This purchase order no longer exists. Refresh the voucher list and try again.', true);
@@ -1010,14 +1010,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const saveButton = event.currentTarget;
     const originalLabel = saveButton.textContent;
     const wasDisabled = saveButton.disabled;
-    const originalOrders = IMS.purchaseOrders();
+    const originalOrders = BOS.purchaseOrders();
     saveButton.disabled = true;
     saveButton.textContent = 'Saving...';
     try {
       const date = orderDate.value;
       const order = {
-        id: existingOrder?.id || orderId.value || IMS.uid(),
-        no: existingOrder?.no || IMS.nextNo('PO', date),
+        id: existingOrder?.id || orderId.value || BOS.uid(),
+        no: existingOrder?.no || BOS.nextNo('PO', date),
         date,
         quotationId: selectedQuotation.id,
         quotationNo: selectedQuotation.no,
@@ -1051,7 +1051,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const nextOrders = existingOrder
         ? originalOrders.map((entry) => String(entry.id) === String(existingOrder.id) ? order : entry)
         : [...originalOrders, order];
-      IMS.purchaseOrdersSave(nextOrders);
+      BOS.purchaseOrdersSave(nextOrders);
       await window.APP_STORAGE.flush();
       poNo.value = order.no;
       selectedQuotation = null;
@@ -1059,7 +1059,7 @@ document.addEventListener('DOMContentLoaded', function () {
       renderLists();
       showTab('all');
     } catch (error) {
-      IMS.purchaseOrdersSave(originalOrders);
+      BOS.purchaseOrdersSave(originalOrders);
       console.error('Could not confirm purchase order save.', error);
       message(`Could not confirm purchase order save: ${error?.message || 'Unknown database error'}. Check the database connection before retrying.`, true);
     } finally {

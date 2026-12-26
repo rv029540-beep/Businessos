@@ -64,8 +64,8 @@ if (/\/login\.html$/.test(window.location.pathname) ||
     length: Object.getOwnPropertyDescriptor(storagePrototype, 'length')
   };
   const localOnlyKeys = new Set([
-    'softManagerUser',
-    'softManagerLoggedIn',
+    'businessOsUser',
+    'businessOsLoggedIn',
     '__soft_manager_mysql_user',
     'erpSidebarWidth',
     'businessos_access_token',
@@ -195,7 +195,7 @@ if (/\/login\.html$/.test(window.location.pathname) ||
   }
 
   function readLegacyData(sessionEmail) {
-    const savedProfile = parseValue(original.getItem.call(storage, 'softManagerUser') || 'null');
+    const savedProfile = parseValue(original.getItem.call(storage, 'businessOsUser') || 'null');
     if (!savedProfile?.email || !sessionEmail ||
         savedProfile.email.trim().toLowerCase() !== sessionEmail.trim().toLowerCase()) {
       return null;
@@ -283,13 +283,13 @@ if (/\/login\.html$/.test(window.location.pathname) ||
     }
 
     restoreLocalCache(records);
-    original.setItem.call(storage, 'softManagerUser', JSON.stringify({
+    original.setItem.call(storage, 'businessOsUser', JSON.stringify({
       username: user.email || user.id,
       fullName: user.user_metadata?.full_name || user.email || 'User',
       email: user.email || '',
       role: user.app_metadata?.role || 'User'
     }));
-    original.setItem.call(storage, 'softManagerLoggedIn', 'true');
+    original.setItem.call(storage, 'businessOsLoggedIn', 'true');
 
     isConnected = true;
     setStatus('connected', `Database connected - ${organizationName}`);

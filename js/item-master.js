@@ -62,8 +62,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   };
 
-  const storageKey = 'softManagerItems';
-  const accountStorageKey = 'softManagerAccounts';
+  const storageKey = 'businessOsItems';
+  const accountStorageKey = 'businessOsAccounts';
   const form = document.getElementById('itemForm');
   const tableBody = document.getElementById('itemTableBody');
   const itemsView = document.getElementById('itemsView');
@@ -321,14 +321,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const normalized = [...new Set((Array.isArray(codes) ? codes : []).map((code) => String(code || '').trim().toLocaleLowerCase()).filter(Boolean))];
     if (!normalized.length) return;
     try {
-      const previousAssignments = JSON.parse(localStorage.getItem('ims_warehouse_opening_assignments') || '[]');
+      const previousAssignments = JSON.parse(localStorage.getItem('bos_warehouse_opening_assignments') || '[]');
       const nextAssignments = Array.isArray(previousAssignments)
         ? previousAssignments.filter((assignment) => {
             const code = String(assignment?.itemCode || assignment?.code || '').trim().toLocaleLowerCase();
             return !normalized.includes(code);
           })
         : [];
-      localStorage.setItem('ims_warehouse_opening_assignments', JSON.stringify(nextAssignments));
+      localStorage.setItem('bos_warehouse_opening_assignments', JSON.stringify(nextAssignments));
     } catch (error) {
       console.error('Could not remove warehouse assignments for deleted items.', error);
     }
@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     if (!normalizedByCode.size) return;
     try {
-      const previousAssignments = JSON.parse(localStorage.getItem('ims_warehouse_opening_assignments') || '[]');
+      const previousAssignments = JSON.parse(localStorage.getItem('bos_warehouse_opening_assignments') || '[]');
       const nextAssignments = Array.isArray(previousAssignments)
         ? previousAssignments.filter((assignment) => {
             const code = String(assignment?.itemCode || assignment?.code || '').trim().toLocaleLowerCase();
@@ -354,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
       for (const code of normalizedByCode.values()) {
         nextAssignments.push({ itemCode: code, warehouse: warehouseName });
       }
-      localStorage.setItem('ims_warehouse_opening_assignments', JSON.stringify(nextAssignments));
+      localStorage.setItem('bos_warehouse_opening_assignments', JSON.stringify(nextAssignments));
     } catch (error) {
       console.error('Could not store default warehouse assignment for uploaded stock.', error);
       showMessage(`Could not assign uploaded stock to ${warehouseName}: ${error.message}`, true);
@@ -370,7 +370,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <td>${escapeHtml(item.code)}</td>
         <td>${escapeHtml(item.category || '—')}</td>
         <td>${escapeHtml(item.type || '—')}</td>
-        <td><span class="gst-badge">${escapeHtml(IMS.itemGstTotalRate(item))}%</span></td>
+        <td><span class="gst-badge">${escapeHtml(BOS.itemGstTotalRate(item))}%</span></td>
         <td>${escapeHtml(item.stock)}</td>
         <td>
           <div style="display: flex; gap: 6px; justify-content: center;">
@@ -462,7 +462,7 @@ document.addEventListener('DOMContentLoaded', function () {
       document.getElementById('itemStock').value = item.stock ?? 0;
       document.getElementById('itemPrice').value = item.price ?? 0;
       document.getElementById('itemDescription').value = item.description || '';
-      document.getElementById('itemGst').value = String(IMS.itemGstComponentRate(item));
+      document.getElementById('itemGst').value = String(BOS.itemGstComponentRate(item));
       itemBrandHint.hidden = Boolean(item.brand);
     }
 
@@ -764,7 +764,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
     try {
-      employees = IMS.employeeSave(isEditing
+      employees = BOS.employeeSave(isEditing
         ? employees.map((entry) => entry === editingEmployeeName ? name : entry)
         : [...employees, name]);
       closeEmployeeForm();
@@ -793,7 +793,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
     try {
-      departments = IMS.departmentSave([...departments, name]);
+      departments = BOS.departmentSave([...departments, name]);
       newDepartmentInput.value = '';
       renderDepartments();
       showMessage(`Department "${name}" added successfully.`, false);
@@ -835,7 +835,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const nextWarehouses = editingWarehouseName
         ? warehouses.map((entry) => entry.name === editingWarehouseName ? warehouse : entry)
         : [...warehouses, warehouse];
-      warehouses = IMS.warehouseSave(nextWarehouses);
+      warehouses = BOS.warehouseSave(nextWarehouses);
       closeWarehouseForm();
       renderWarehouses();
       showMessage(`Warehouse "${name}" ${isEditing ? 'updated' : 'added'} successfully.`, false);
@@ -987,19 +987,19 @@ document.addEventListener('DOMContentLoaded', function () {
     showMessage(`Could not load saved accounts: ${error.message}`, true);
   }
   try {
-    departments = IMS.departmentMaster();
+    departments = BOS.departmentMaster();
   } catch (error) {
     departmentsStorageReady = false;
     showMessage(`Could not load saved departments: ${error.message}`, true);
   }
   try {
-    warehouses = IMS.warehouseRecords();
+    warehouses = BOS.warehouseRecords();
   } catch (error) {
     warehousesStorageReady = false;
     showMessage(`Could not load saved warehouses: ${error.message}`, true);
   }
   try {
-    employees = IMS.employeeMaster();
+    employees = BOS.employeeMaster();
   } catch (error) {
     employeesStorageReady = false;
     showMessage(`Could not load saved employees: ${error.message}`, true);

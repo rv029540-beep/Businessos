@@ -1,15 +1,15 @@
 (function () {
   const KEYS = {
-    items: 'ims_items',
-    departments: 'ims_departments',
-    warehouses: 'ims_warehouses',
-    employees: 'ims_employees',
-    pi: 'ims_pi',
-    rfq: 'ims_rfq',
-    qr: 'ims_qr',
-    purchaseOrders: 'ims_purchase_orders',
-    mrn: 'ims_mrn',
-    counters: 'ims_counters'
+    items: 'bos_items',
+    departments: 'bos_departments',
+    warehouses: 'bos_warehouses',
+    employees: 'bos_employees',
+    pi: 'bos_pi',
+    rfq: 'bos_rfq',
+    qr: 'bos_qr',
+    purchaseOrders: 'bos_purchase_orders',
+    mrn: 'bos_mrn',
+    counters: 'bos_counters'
   };
 
   function read(key, fallback) {
@@ -18,7 +18,7 @@
       if (raw === null) return fallback;
       return JSON.parse(raw);
     } catch (error) {
-      console.error(`IMS Store Error reading ${key}:`, error);
+      console.error(`BOS Store Error reading ${key}:`, error);
       return fallback;
     }
   }
@@ -26,7 +26,7 @@
   function array(key) {
     const value = read(key, []);
     if (!Array.isArray(value)) {
-      console.warn(`IMS Store: repairing invalid array data for ${key}.`);
+      console.warn(`BOS Store: repairing invalid array data for ${key}.`);
       localStorage.setItem(key, JSON.stringify([]));
       return [];
     }
@@ -47,7 +47,7 @@
   function nextCounter(prefix, dateValue, advance) {
     let counters = read(KEYS.counters, {});
     if (!counters || typeof counters !== 'object' || Array.isArray(counters)) {
-      console.warn('IMS Store: repairing invalid voucher counter data.');
+      console.warn('BOS Store: repairing invalid voucher counter data.');
       counters = {};
     }
     const key = `${prefix}/${financialYear(dateValue)}`;
@@ -62,7 +62,7 @@
 
   function items() {
     const current = array(KEYS.items);
-    const legacy = array('softManagerItems');
+    const legacy = array('businessOsItems');
     const byCode = new Map();
     [...current, ...legacy].forEach((item) => {
       if (!item || typeof item !== 'object') return;
@@ -189,7 +189,7 @@
     return list;
   }
 
-  window.IMS = {
+  window.BOS = {
     items,
     itemGstTotalRate,
     itemGstComponentRate,
@@ -231,7 +231,7 @@
     },
     uid: () => (window.crypto && typeof window.crypto.randomUUID === 'function')
       ? window.crypto.randomUUID()
-      : `ims-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      : `bos-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     piStatus: (pi) => consumedStatus(Array.isArray(pi.lines) ? pi.lines : []),
     rfqStatus: (rfq) => consumedStatus(Array.isArray(rfq.lines) ? rfq.lines : [])
   };

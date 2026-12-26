@@ -41,24 +41,24 @@ document.addEventListener('DOMContentLoaded', () => {
     authorizeTableBody: { storageKey: 'materialRequisitionVouchers', keyName: 'docNo', rowKey: 'openDoc', label: 'material issue voucher' },
     issueAllBody: { storageKey: 'materialRequisitionVouchers', keyName: 'docNo', rowKey: 'docNo', label: 'material issue voucher' },
     issuePendingBody: { storageKey: 'materialRequisitionVouchers', keyName: 'docNo', rowKey: 'docNo', label: 'material issue voucher' },
-    piListBody: { storageKey: 'ims_pi', keyName: 'id', rowKey: 'openPi', label: 'purchase indent' },
-    pendingPiBody: { storageKey: 'ims_pi', keyName: 'id', rowKey: 'openPi', label: 'purchase indent' },
-    rfqAllBody: { storageKey: 'ims_rfq', keyName: 'id', rowKey: 'openRfq', label: 'RFQ' },
-    pendingRfqBody: { storageKey: 'ims_rfq', keyName: 'id', rowKey: 'openPendingRfq', label: 'RFQ' },
-    qrAllBody: { storageKey: 'ims_qr', keyName: 'id', rowKey: 'openQr', label: 'quotation' },
-    pendingQrBody: { storageKey: 'ims_qr', keyName: 'id', rowKey: 'openPendingQr', label: 'quotation' },
-    allPoBody: { storageKey: 'ims_purchase_orders', keyName: 'id', rowKey: 'openPoRow', label: 'purchase order' },
-    orderTableBody: { storageKey: 'ims_purchase_orders', keyName: 'id', rowKey: 'openOrder', label: 'purchase order' },
-    mrnAllBody: { storageKey: 'ims_mrn', keyName: 'id', rowKey: 'openMrn', label: 'material receipt note' },
-    mrnPendingPoBody: { storageKey: 'ims_purchase_orders', keyName: 'id', rowKey: 'openPendingPo', label: 'purchase order' }
+    piListBody: { storageKey: 'bos_pi', keyName: 'id', rowKey: 'openPi', label: 'purchase indent' },
+    pendingPiBody: { storageKey: 'bos_pi', keyName: 'id', rowKey: 'openPi', label: 'purchase indent' },
+    rfqAllBody: { storageKey: 'bos_rfq', keyName: 'id', rowKey: 'openRfq', label: 'RFQ' },
+    pendingRfqBody: { storageKey: 'bos_rfq', keyName: 'id', rowKey: 'openPendingRfq', label: 'RFQ' },
+    qrAllBody: { storageKey: 'bos_qr', keyName: 'id', rowKey: 'openQr', label: 'quotation' },
+    pendingQrBody: { storageKey: 'bos_qr', keyName: 'id', rowKey: 'openPendingQr', label: 'quotation' },
+    allPoBody: { storageKey: 'bos_purchase_orders', keyName: 'id', rowKey: 'openPoRow', label: 'purchase order' },
+    orderTableBody: { storageKey: 'bos_purchase_orders', keyName: 'id', rowKey: 'openOrder', label: 'purchase order' },
+    mrnAllBody: { storageKey: 'bos_mrn', keyName: 'id', rowKey: 'openMrn', label: 'material receipt note' },
+    mrnPendingPoBody: { storageKey: 'bos_purchase_orders', keyName: 'id', rowKey: 'openPendingPo', label: 'purchase order' }
   };
   const deletableForms = [
     { inputId: 'docNo', storageKey: 'materialRequisitionVouchers', keyName: 'docNo', numberKey: 'docNo', label: 'material issue voucher' },
-    { inputId: 'piVoucherNo', storageKey: 'ims_pi', keyName: 'id', numberKey: 'no', label: 'purchase indent' },
-    { inputId: 'rfqVoucherNo', storageKey: 'ims_rfq', keyName: 'id', numberKey: 'no', label: 'RFQ' },
-    { inputId: 'qrVoucherNo', storageKey: 'ims_qr', keyName: 'id', numberKey: 'no', label: 'quotation' },
-    { inputId: 'poNo', storageKey: 'ims_purchase_orders', keyName: 'id', numberKey: 'no', label: 'purchase order' },
-    { inputId: 'mrnNo', storageKey: 'ims_mrn', keyName: 'id', numberKey: 'no', label: 'material receipt note' }
+    { inputId: 'piVoucherNo', storageKey: 'bos_pi', keyName: 'id', numberKey: 'no', label: 'purchase indent' },
+    { inputId: 'rfqVoucherNo', storageKey: 'bos_rfq', keyName: 'id', numberKey: 'no', label: 'RFQ' },
+    { inputId: 'qrVoucherNo', storageKey: 'bos_qr', keyName: 'id', numberKey: 'no', label: 'quotation' },
+    { inputId: 'poNo', storageKey: 'bos_purchase_orders', keyName: 'id', numberKey: 'no', label: 'purchase order' },
+    { inputId: 'mrnNo', storageKey: 'bos_mrn', keyName: 'id', numberKey: 'no', label: 'material receipt note' }
   ];
   const nativeToolbarActions = {
     new: ['createVoucherBtn', 'newVoucherBtn', 'piNewBtn', 'newWorkflowBtn'],
@@ -272,10 +272,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const filterListConfigs = {
     ...deletableLists,
-    pendingPiBody: { storageKey: 'ims_pi', keyName: 'id', rowKey: 'openPi' },
-    pendingRfqBody: { storageKey: 'ims_rfq', keyName: 'id', rowKey: 'openPendingRfq' },
-    pendingQrBody: { storageKey: 'ims_qr', keyName: 'id', rowKey: 'openPendingQr' },
-    mrnPendingPoBody: { storageKey: 'ims_purchase_orders', keyName: 'id', rowKey: 'openPendingPo' }
+    pendingPiBody: { storageKey: 'bos_pi', keyName: 'id', rowKey: 'openPi' },
+    pendingRfqBody: { storageKey: 'bos_rfq', keyName: 'id', rowKey: 'openPendingRfq' },
+    pendingQrBody: { storageKey: 'bos_qr', keyName: 'id', rowKey: 'openPendingQr' },
+    mrnPendingPoBody: { storageKey: 'bos_purchase_orders', keyName: 'id', rowKey: 'openPendingPo' }
   };
   const normalizeDate = (value) => {
     const text = String(value || '').trim();
@@ -568,9 +568,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const records = list.filter((item) => targets.has(String(item?.[config.keyName])));
       if (records.length !== targets.size) return window.alert('Some selected vouchers could not be found. Refresh the list and try again.');
       let savedMrns = [];
-      if (config.storageKey === 'ims_purchase_orders') {
+      if (config.storageKey === 'bos_purchase_orders') {
         try {
-          savedMrns = JSON.parse(localStorage.getItem('ims_mrn') || '[]');
+          savedMrns = JSON.parse(localStorage.getItem('bos_mrn') || '[]');
           if (!Array.isArray(savedMrns)) throw new TypeError('Saved material receipt notes are invalid.');
         } catch (error) {
           console.error('Could not verify purchase order links before deletion.', error);
@@ -580,10 +580,10 @@ document.addEventListener('DOMContentLoaded', () => {
       let linked;
       try {
         linked = records.find((record) =>
-          config.storageKey === 'ims_pi' && IMS.rfqAll().some((item) => String(item.piId || '') === String(record.id) || item.piNo === record.no)
-          || config.storageKey === 'ims_rfq' && IMS.qrAll().some((item) => String(item.rfqId || '') === String(record.id) || item.rfqNo === record.no)
-          || config.storageKey === 'ims_qr' && IMS.purchaseOrders().some((item) => String(item.quotationId || '') === String(record.id) || item.quotationNo === record.no)
-          || config.storageKey === 'ims_purchase_orders' && savedMrns.some((item) => String(item.poId || '') === String(record.id))
+          config.storageKey === 'bos_pi' && BOS.rfqAll().some((item) => String(item.piId || '') === String(record.id) || item.piNo === record.no)
+          || config.storageKey === 'bos_rfq' && BOS.qrAll().some((item) => String(item.rfqId || '') === String(record.id) || item.rfqNo === record.no)
+          || config.storageKey === 'bos_qr' && BOS.purchaseOrders().some((item) => String(item.quotationId || '') === String(record.id) || item.quotationNo === record.no)
+          || config.storageKey === 'bos_purchase_orders' && savedMrns.some((item) => String(item.poId || '') === String(record.id))
         );
       } catch (error) {
         console.error('Could not verify voucher links before deletion.', error);
@@ -593,11 +593,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const names = records.map((record) => String(record.no || record.docNo || record.id)).join(', ');
       if (!window.confirm(`Delete ${records.length} ${config.label}${records.length === 1 ? '' : 's'} (${names})? This cannot be undone.`)) return;
 
-      if (config.storageKey === 'ims_mrn') {
-        const snapshot = ['softManagerItems', 'ims_items', 'ims_mrn', 'ims_purchase_orders']
+      if (config.storageKey === 'bos_mrn') {
+        const snapshot = ['businessOsItems', 'bos_items', 'bos_mrn', 'bos_purchase_orders']
           .map((key) => [key, localStorage.getItem(key)]);
         try {
-          const orders = IMS.purchaseOrders().map((order) => ({ ...order, lines: (order.lines || []).map((line) => ({ ...line })) }));
+          const orders = BOS.purchaseOrders().map((order) => ({ ...order, lines: (order.lines || []).map((line) => ({ ...line })) }));
           records.forEach((note) => {
             const order = orders.find((item) =>
               note.poId && String(item.id) === String(note.poId)
@@ -650,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
           });
           let updatedItems;
           if (records.some((note) => note.stockPosted === true)) {
-            const items = IMS.items();
+            const items = BOS.items();
             const reversed = new Map();
             records.filter((note) => note.stockPosted === true).forEach((note) => {
               (note.lines || []).forEach((line) => {
@@ -673,10 +673,10 @@ document.addEventListener('DOMContentLoaded', () => {
               stock: (Number(item.stock) || 0) - (reversed.get(String(item.code)) || 0)
             }));
           }
-          localStorage.setItem('ims_purchase_orders', JSON.stringify(ordersToSave));
+          localStorage.setItem('bos_purchase_orders', JSON.stringify(ordersToSave));
           if (updatedItems) {
-            localStorage.setItem('softManagerItems', JSON.stringify(updatedItems));
-            localStorage.setItem('ims_items', JSON.stringify(updatedItems));
+            localStorage.setItem('businessOsItems', JSON.stringify(updatedItems));
+            localStorage.setItem('bos_items', JSON.stringify(updatedItems));
           }
           localStorage.setItem(config.storageKey, JSON.stringify(list.filter((item) => !targets.has(String(item?.[config.keyName])))));
         } catch (error) {

@@ -14,7 +14,7 @@
     }
 
     console.log('Purchase Indent: All required elements found, setting up listeners');
-    const esc = IMS.esc;
+    const esc = BOS.esc;
     const isDesignPreview = window.BUSINESSOS_PREVIEW_MODE === true;
     const baseRowCount = 3;
     let editingPiId = null;
@@ -22,7 +22,7 @@
     let itemCache = null;
     let activePickerRow = null;
     const requestedByField = document.getElementById('piRequestedBy');
-    IMS.setEmployeeOptions(requestedByField);
+    BOS.setEmployeeOptions(requestedByField);
 
     if (isDesignPreview) {
         elements.piSaveBtn.disabled = true;
@@ -32,7 +32,7 @@
 
     function getItems() {
         if (!storageReady) return [];
-        if (itemCache === null) itemCache = IMS.items();
+        if (itemCache === null) itemCache = BOS.items();
         return itemCache;
     }
 
@@ -44,7 +44,7 @@
     function renderList(filter = '') {
         let vouchers = [];
         try {
-            vouchers = IMS.piAll().slice().reverse();
+            vouchers = BOS.piAll().slice().reverse();
         } catch (error) {
             console.error('Purchase Indent: could not read saved indents.', error);
             message('Saved indent data is invalid. Restore or clear the damaged data before continuing.', true);
@@ -57,11 +57,11 @@
         elements.piListBody.innerHTML = filtered.length ? filtered.map((pi, index) => `
             <tr data-open-pi="${esc(pi.id)}" style="cursor:pointer">
                 <td>${vouchers.length - index}</td>
-                <td>${esc(IMS.fmtDate(pi.date))}</td>
+                <td>${esc(BOS.fmtDate(pi.date))}</td>
                 <td><strong>${esc(pi.no)}</strong></td>
                 <td>${esc(pi.requestedBy || 'N/A')}</td>
                 <td>${Number((pi.lines || []).length)}</td>
-                <td>${esc(pi.linkStatus || IMS.piStatus(pi))}</td>
+                <td>${esc(pi.linkStatus || BOS.piStatus(pi))}</td>
                 <td style="text-align:center">
                     <button class="btn-secondary" style="padding: 4px 12px; font-size: 12px;" type="button" data-open-pi-button="${esc(pi.id)}">Open</button>
                 </td>
@@ -145,11 +145,11 @@
             itemCache = null;
             message('', false);
             document.getElementById('piFormTitle').textContent = piId ? 'Edit Purchase Indent' : 'Create Purchase Indent';
-            elements.piDate.value = IMS.todayISO();
+            elements.piDate.value = BOS.todayISO();
             try {
                 elements.piVoucherNo.value = piId
                     ? ''
-                    : IMS.peekNo('PIU', elements.piDate.value);
+                    : BOS.peekNo('PIU', elements.piDate.value);
             } catch (error) {
                 console.error('Purchase Indent: could not calculate document number.', error);
                 const stamp = Date.now().toString().slice(-5);
@@ -160,13 +160,13 @@
             document.getElementById('piNarration').value = '';
 
             if (piId) {
-                const pi = IMS.piAll().find(p => String(p.id) === String(piId));
+                const pi = BOS.piAll().find(p => String(p.id) === String(piId));
                 if (pi) {
                     elements.piDate.value = pi.date;
                     elements.piVoucherNo.value = pi.no;
                     document.getElementById('piLocation').value = pi.location || 'Office';
                     document.getElementById('piNarration').value = pi.narration || '';
-                    IMS.setEmployeeOptions(requestedByField, pi.requestedBy);
+                    BOS.setEmployeeOptions(requestedByField, pi.requestedBy);
 
                     renderRows(Math.max(baseRowCount, (pi.lines || []).length));
                     (pi.lines || []).forEach((line, i) => {
@@ -180,13 +180,13 @@
                     throw new Error('The selected indent could not be found.');
                 }
             } else {
-                IMS.setEmployeeOptions(requestedByField, '');
+                BOS.setEmployeeOptions(requestedByField, '');
                 renderRows();
             }
         } catch (error) {
             console.error('Purchase Indent: could not open the form.', error);
             message(`Could not open the indent: ${error?.message || 'Unknown error'}`, true);
-            IMS.setEmployeeOptions(requestedByField, '');
+            BOS.setEmployeeOptions(requestedByField, '');
             renderRows();
         }
 
@@ -341,7 +341,7 @@
             const isNew = !editingPiId;
             const data = {
                 id: editingPiId || Date.now(),
-                no: isNew ? IMS.nextNo('PIU', elements.piDate.value) : elements.piVoucherNo.value,
+                no: isNew ? BOS.nextNo('PIU', elements.piDate.value) : elements.piVoucherNo.value,
                 date: elements.piDate.value,
                 location: document.getElementById('piLocation').value,
                 requestedBy: requestedByField.value,
@@ -352,11 +352,11 @@
             editingPiId = data.id;
             elements.piVoucherNo.value = data.no;
 
-            const allIndents = IMS.piAll();
+            const allIndents = BOS.piAll();
             const existingIndex = allIndents.findIndex(p => String(p.id) === String(data.id));
             if (existingIndex >= 0) allIndents[existingIndex] = { ...allIndents[existingIndex], ...data };
             else allIndents.push(data);
-            IMS.piSave(allIndents);
+            BOS.piSave(allIndents);
             await window.APP_STORAGE.flush();
 
             message(`Indent voucher ${data.no} created successfully.`, false);
@@ -482,7 +482,7 @@
     }
     if (pageParams.get('view') === 'new' && !requestedPiId) {
         console.log('Purchase Indent: view=new param found, calling openForm');
-        sessionStorage.removeItem('softManagerPendingNavigation');
+        sessionStorage.removeItem('businessOsPendingNavigation');
         openForm();
     }
 
@@ -495,9 +495,9 @@
             return;
         }
         if (!formOpen) return;
-        IMS.setEmployeeOptions(requestedByField, requestedByField.value);
+        BOS.setEmployeeOptions(requestedByField, requestedByField.value);
         if (!editingPiId) {
-            elements.piVoucherNo.value = IMS.peekNo('PIU', elements.piDate.value);
+            elements.piVoucherNo.value = BOS.peekNo('PIU', elements.piDate.value);
         }
         elements.piLinesBody.querySelectorAll('[data-line-item]').forEach((input) => {
             const row = input.closest('tr');
@@ -510,7 +510,7 @@
     });
 
     window.addEventListener('storage', (event) => {
-        const itemKeys = ['ims_items', 'softManagerItems'];
+        const itemKeys = ['bos_items', 'businessOsItems'];
         if (event.key && !itemKeys.some((key) => event.key === key || event.key.endsWith(`:${key}`))) return;
         refreshItemCatalog();
     });

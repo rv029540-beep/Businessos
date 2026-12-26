@@ -59,7 +59,7 @@
   file = "public/voucher-toolbar.html"
 
 [[page]]
-  file = "public/ims-store.html"
+  file = "public/bos-store.html"
 
 [[page]]
   file = "public/user-profile-menu.html"

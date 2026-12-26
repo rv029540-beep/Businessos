@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const storageKey = 'ims-workspace-v1';
+  const storageKey = 'bos-workspace-v1';
   const initialState = {
     items: [
       { id: 'ITM-1001', name: 'Safety Gloves', stock: 18, reorder: 25 },

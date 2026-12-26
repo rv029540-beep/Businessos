@@ -2,14 +2,14 @@ document.addEventListener('DOMContentLoaded', function () {
   const tableBody = document.getElementById('orderTableBody');
   if (!tableBody) return;
 
-  const esc = IMS.esc;
+  const esc = BOS.esc;
   function renderOrders() {
-    const orders = IMS.purchaseOrders().slice().reverse();
+    const orders = BOS.purchaseOrders().slice().reverse();
     tableBody.innerHTML = orders.map((row, index) => `
     <tr data-open-order="${esc(row.id)}" title="Double-click to open this voucher">
       <td>${orders.length - index}</td>
       <td>${esc(row.no)}</td>
-      <td>${esc(IMS.fmtDate(row.date))}</td>
+      <td>${esc(BOS.fmtDate(row.date))}</td>
       <td>${esc(row.supplier)}</td>
       <td>${esc(row.quotationNo)}</td>
       <td>${(Number(row.total) || 0).toFixed(2)}</td>

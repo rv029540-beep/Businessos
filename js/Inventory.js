@@ -19,14 +19,14 @@ document.addEventListener('DOMContentLoaded', function () {
     return `${day}/${month}/${year}`;
   };
 
-  function safeParse(key, fallback = []) {
-    try {
-      const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : fallback;
-    } catch (e) {
-      console.error(`Error parsing ${key}:`, e);
-      return fallback;
+  // Cached voucher data (loaded once on init)
+  let cachedVouchers = [];
+
+  function loadVouchers() {
+    if (cachedVouchers.length === 0) {
+      cachedVouchers = readVouchers();
     }
+    return cachedVouchers;
   }
 
   function readVouchers() {
@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function getVisibleVouchers() {
-    let vouchers = readVouchers().filter((voucher) => {
+    let vouchers = loadVouchers().filter((voucher) => {
       const status = String(voucher?.authorizationStatus || voucher?.status || 'Pending').trim().toLowerCase();
       if (activeTab === 'pending') return !closedStatuses.has(status);
       if (activeTab === 'draft') return status === 'draft';

@@ -40,11 +40,15 @@ window.addEventListener('DOMContentLoaded', function () {
     submitButton.disabled = true;
     message.textContent = 'Signing in…';
     message.hidden = false;
-    fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    }).then(async (response) => {
+    fetch('/api/csrf-token', { credentials: 'same-origin' })
+      .then((response) => response.json())
+      .then(({ csrfToken }) => fetch('/api/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: JSON.stringify({ email, password, csrfToken })
+      }))
+      .then(async (response) => {
       const contentType = response.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
         throw new Error(`The sign-in API returned an unexpected response (HTTP ${response.status}). Check that the deployed API route is available.`);

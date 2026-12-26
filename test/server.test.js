@@ -48,7 +48,7 @@ test('root serves the public Business OS website', async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /text\/html/);
   const homepage = await response.text();
-  assert.match(homepage, /Purchasing and inventory, connected/);
+  assert.match(homepage, /Purchasing and inventory tools for B2B operations./);
   assert.match(homepage, /id="signInPanel"[^>]*hidden/);
   assert.match(homepage, /id="loginForm"/);
   assert.match(homepage, /data-show-login/);
@@ -66,7 +66,7 @@ test('serves the Business OS browser-tab icon', async () => {
 test('legacy HTML homepage route serves the public website', async () => {
   const response = await fetch(`${baseUrl}/html/index.html`);
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /Purchasing and inventory, connected/);
+  assert.match(await response.text(), /Purchasing and inventory tools for B2B operations./);
 });
 
 test('legacy login URL opens the inline sign-in on the public website', async () => {

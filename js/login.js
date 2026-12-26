@@ -26,6 +26,51 @@ window.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // Token refresh: rotate access token every 4 minutes (240 seconds)
+  const TOKEN_REFRESH_INTERVAL = 4 * 60 * 1000; // 4 minutes
+  let refreshTimer = null;
+
+  function startTokenRefresh() {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(async () => {
+      try {
+        const session = client.auth.getSession();
+        const refreshToken = session?.refresh_token;
+        if (!refreshToken) return;
+
+        const response = await fetch('/api/auth/refresh-token', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken })
+        });
+
+        if (!response.ok) {
+          console.warn('Token refresh failed, will retry on next interval');
+          return;
+        }
+
+        const data = await response.json();
+        if (data.accessToken && data.refreshToken) {
+          await client.auth.setSession({
+            access_token: data.accessToken,
+            refresh_token: data.refreshToken
+          });
+          console.log('Token rotated successfully');
+        }
+      } catch (error) {
+        console.warn('Token refresh error:', error.message);
+      }
+    }, TOKEN_REFRESH_INTERVAL);
+  }
+
+  function stopTokenRefresh() {
+    if (refreshTimer) {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+    }
+  }
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     const email = document.getElementById('email').value.trim();
@@ -60,6 +105,7 @@ window.addEventListener('DOMContentLoaded', function () {
       }
       const { error } = await client.auth.setSession(result.session);
       if (error) throw error;
+      startTokenRefresh();
       window.location.replace('dashboard.html');
     }).catch((error) => {
       message.textContent = `Sign-in failed: ${error.message}`;

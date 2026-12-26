@@ -120,12 +120,18 @@ document.addEventListener('DOMContentLoaded', function () {
     const firstRecord = visibleVouchers.length ? startIndex + 1 : 0;
     const lastRecord = Math.min(endIndex, visibleVouchers.length);
     if (recordInfo) recordInfo.textContent = `${firstRecord}-${lastRecord} of ${visibleVouchers.length} voucher${visibleVouchers.length === 1 ? '' : 's'}`;
+    const totalPages = Math.max(1, Math.ceil(visibleVouchers.length / pageSize));
+    const paginationControls = document.querySelector('.pagination-controls');
+    if (paginationControls) {
+      paginationControls.style.display = visibleVouchers.length <= pageSize ? 'none' : 'flex';
+    }
+    
     document.getElementById('currentPage').textContent = String(page);
-    document.getElementById('pageCount').textContent = String(Math.max(1, Math.ceil(visibleVouchers.length / pageSize)));
+    document.getElementById('pageCount').textContent = String(totalPages);
     document.getElementById('firstPage').disabled = page === 1;
     document.getElementById('prevPage').disabled = page === 1;
-    document.getElementById('nextPage').disabled = page === Math.ceil(visibleVouchers.length / pageSize) || visibleVouchers.length === 0;
-    document.getElementById('lastPage').disabled = page === Math.ceil(visibleVouchers.length / pageSize) || visibleVouchers.length === 0;
+    document.getElementById('nextPage').disabled = page === totalPages || visibleVouchers.length === 0;
+    document.getElementById('lastPage').disabled = page === totalPages || visibleVouchers.length === 0;
   }
 
   function handleScroll() {

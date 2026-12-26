@@ -15,7 +15,7 @@ const refreshTokens = new Map();
 // CSRF token generation
 app.get('/api/csrf-token', (req, res) => {
   const csrfToken = Math.random().toString(36).substring(2, 24) + Date.now().toString(36);
-  req.session csrfToken = csrfToken;
+  req.session.csrfToken = csrfToken;
   res.json({ csrfToken });
 });
 
